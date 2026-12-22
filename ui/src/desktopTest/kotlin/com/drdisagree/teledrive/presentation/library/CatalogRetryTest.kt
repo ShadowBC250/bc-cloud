@@ -18,6 +18,14 @@ class CatalogRetryTest {
     }
 
     @Test
+    fun anErrorBeforeTelegramConnectsDoesNotEndTheReading() = runBlocking {
+        var tries = 0
+        assertEquals("lista", LibrarySummarySource.untilRead {
+            if (++tries < 2) throw IllegalStateException("Telegram client not started") else "lista"
+        })
+    }
+
+    @Test
     fun anUnreadListIsNotShownAsZeroGames() {
         val unread = LibrarySummary(listOf(LibrarySystem("f", "nes", "NES", null, 261, 1)))
         assertNull(BcStatus.shown(unread, LibraryIndexCounts(), LibraryCatalogStatus(enabled = false), 1L)!!.listGames)

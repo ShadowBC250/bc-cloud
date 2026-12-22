@@ -1,6 +1,8 @@
 package com.drdisagree.teledrive.presentation.library
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
@@ -77,11 +79,21 @@ class LibrarySummarySource(
         private const val THROTTLE_MS = 500L
         private const val FIRST_RETRY_MS = 1_000L
         private const val MAX_RETRY_MS = 30_000L
+        private const val READ_TIMEOUT_MS = 120_000L
 
         suspend fun <T : Any> untilRead(read: suspend () -> T?): T {
             var wait = FIRST_RETRY_MS
             while (true) {
-                read()?.let { return it }
+                // Before Telegram is up the read throws, and an update lost in a busy queue can leave it
+                // waiting: neither may end the screen's only reading of the list.
+                val value = try {
+                    withTimeoutOrNull(READ_TIMEOUT_MS) { read() }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+                value?.let { return it }
                 kotlinx.coroutines.delay(wait)
                 wait = (wait * 2).coerceAtMost(MAX_RETRY_MS)
             }

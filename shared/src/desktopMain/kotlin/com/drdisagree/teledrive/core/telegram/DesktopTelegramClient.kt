@@ -1048,6 +1048,11 @@ class DesktopTelegramClient(
                     delay(DOWNLOAD_RESUME_INTERVAL_MS)
                     val current = runCatching { send<TdApi.File>(TdApi.GetFile(fileId)) }.getOrNull()
                         ?: continue
+                    current.readyPath()?.let { path ->
+                        // The update that said so may have been dropped among many others.
+                        trySend(TelegramDownloadEvent.Completed(path, current.size))
+                        close()
+                    }
                     if (current.local?.isDownloadingCompleted == true) break
                     if (current.local?.isDownloadingActive != true) {
                         runCatching {
