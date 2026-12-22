@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.settings
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.indication
@@ -296,7 +297,7 @@ private fun AddExclusionDialog(
                                     folderPicker.pick(onPick)
                                 }
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = AppButtonShapes,
                             modifier = Modifier.padding(top = 12.dp)
                         ) {
                             Icon(
@@ -350,7 +351,7 @@ private fun AddExclusionDialog(
                     onClick = {
                         onAdd(type, if (type == ExclusionType.HIDDEN) "." else value.trim())
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = AppButtonShapes,
                     enabled = type == ExclusionType.HIDDEN || value.isNotBlank()
                 ) { Text(stringResource(Res.string.settings_add)) }
             }
@@ -359,7 +360,7 @@ private fun AddExclusionDialog(
             FocusRingHost {
                 OutlinedButton(
                     onClick = onDismiss,
-                    shapes = ButtonDefaults.shapes()
+                    shapes = AppButtonShapes
                 ) { Text(stringResource(Res.string.common_cancel)) }
             }
         }

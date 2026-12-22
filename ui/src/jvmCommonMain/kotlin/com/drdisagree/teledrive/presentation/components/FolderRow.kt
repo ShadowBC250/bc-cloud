@@ -44,7 +44,8 @@ fun FolderRow(
     showFavorite: Boolean = true,
     showAvailableOffline: Boolean = true,
     onLongClick: () -> Unit = {},
-    checked: Boolean = selected
+    checked: Boolean = selected,
+    details: Boolean = false
 ) {
     val compact = LocalCompactLayout.current
     Row(
@@ -95,7 +96,7 @@ fun FolderRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
+            if (!details) Text(
                 text = folder.contentsLabel(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -103,13 +104,17 @@ fun FolderRow(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        if (folder.isFavorite && showFavorite) {
+        if (folder.isFavorite && showFavorite && !details) {
             Icon(
                 imageVector = Icons.Filled.Star,
                 contentDescription = stringResource(Res.string.common_content_description_favorite),
                 modifier = Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.tertiary
             )
+        }
+        if (details) {
+            FolderDetailCells(folder.modifiedAt, folder.isAvailableOffline)
+            return@Row
         }
         if (folder.isAvailableOffline && showAvailableOffline) {
             Spacer(Modifier.width(6.dp))

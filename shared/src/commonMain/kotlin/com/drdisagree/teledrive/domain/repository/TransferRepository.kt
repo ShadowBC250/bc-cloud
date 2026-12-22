@@ -14,6 +14,10 @@ interface TransferRepository {
 
     fun observeActiveCount(): Flow<Int>
 
+    /** The whole queue added up (see [com.drdisagree.teledrive.domain.model.TransferTotals]). */
+    fun observeTotals(): Flow<com.drdisagree.teledrive.domain.model.TransferTotals> =
+        kotlinx.coroutines.flow.flowOf(com.drdisagree.teledrive.domain.model.TransferTotals())
+
     fun observeActiveForFile(fileId: String): Flow<TransferTask?>
 
     fun observeActiveDownloads(): Flow<List<TransferTask>>

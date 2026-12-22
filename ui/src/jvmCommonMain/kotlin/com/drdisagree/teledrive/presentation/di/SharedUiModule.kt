@@ -1,5 +1,13 @@
 package com.drdisagree.teledrive.presentation.di
 
+import com.drdisagree.teledrive.presentation.library.CollectionScan
+import com.drdisagree.teledrive.presentation.shell.TransfersPanelViewModel
+import com.drdisagree.teledrive.presentation.library.LibrarySummarySource
+import com.drdisagree.teledrive.presentation.shell.SelectionBridge
+import com.drdisagree.teledrive.presentation.shell.SpeedHistory
+import com.drdisagree.teledrive.presentation.library.LibraryFileIndex
+import com.drdisagree.teledrive.presentation.library.LibraryListViewModel
+import com.drdisagree.teledrive.presentation.shell.ShellViewModel
 import com.drdisagree.teledrive.presentation.AppViewModel
 import com.drdisagree.teledrive.presentation.channels.ChannelsViewModel
 import com.drdisagree.teledrive.presentation.collection.CollectionViewModel
@@ -24,6 +32,14 @@ import org.koin.dsl.module
 val sharedUiModule = module {
     singleOf(::PreviewContentResolver)
     singleOf(::FileClipboard)
+    singleOf(::LibrarySummarySource)
+    singleOf(::SelectionBridge)
+    singleOf(::LibraryFileIndex)
+    singleOf(::CollectionScan)
+    singleOf(::SpeedHistory)
+    viewModelOf(::LibraryListViewModel)
+    viewModelOf(::TransfersPanelViewModel)
+    viewModelOf(::ShellViewModel)
     viewModelOf(::AppViewModel)
     viewModelOf(::PreviewViewModel)
     viewModelOf(::ChannelsViewModel)

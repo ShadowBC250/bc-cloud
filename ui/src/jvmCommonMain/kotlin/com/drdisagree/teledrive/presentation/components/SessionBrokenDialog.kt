@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.components
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -49,7 +50,7 @@ fun SessionBrokenDialog(revoked: Boolean, onSignInAgain: () -> Unit) {
         },
         confirmButton = {
             FocusRingHost {
-                Button(onClick = onSignInAgain, shapes = ButtonDefaults.shapes()) {
+                Button(onClick = onSignInAgain, shapes = AppButtonShapes) {
                     Text(stringResource(Res.string.session_broken_action))
                 }
             }

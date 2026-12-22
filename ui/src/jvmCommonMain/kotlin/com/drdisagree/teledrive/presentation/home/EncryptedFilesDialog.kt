@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.home
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -29,14 +30,14 @@ fun EncryptedFilesDialog(
         text = { FocusRingHost { Text(pluralStringResource(Res.plurals.home_encrypted_message, count, count)) } },
         confirmButton = {
             FocusRingHost {
-                Button(onClick = onOpenSettings, shapes = ButtonDefaults.shapes()) {
+                Button(onClick = onOpenSettings, shapes = AppButtonShapes) {
                     Text(stringResource(Res.string.home_encrypted_open_settings))
                 }
             }
         },
         dismissButton = {
             FocusRingHost {
-                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = onDismiss, shapes = AppButtonShapes) {
                     Text(stringResource(Res.string.home_encrypted_later))
                 }
             }

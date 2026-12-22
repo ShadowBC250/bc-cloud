@@ -8,11 +8,15 @@ import java.security.MessageDigest
  * Hashes bytes already being streamed elsewhere, so the file is not read twice; feed chunks in file
  * order.
  */
-class HashAccumulator {
-    private val digest = MessageDigest.getInstance("SHA-256")
+class HashAccumulator(
+    private val digest: MessageDigest = MessageDigest.getInstance("SHA-256")
+) {
     private var abandoned = false
 
     fun wrap(input: InputStream): InputStream = DigestInputStream(input, digest)
+
+    /** The saved hash state, when this accumulator was built on a [ResumableSha256]. */
+    fun snapshot(): ByteArray? = (digest as? ResumableSha256)?.state()
 
     fun abandon() {
         abandoned = true

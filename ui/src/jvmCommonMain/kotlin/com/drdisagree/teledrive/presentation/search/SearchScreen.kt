@@ -1,5 +1,8 @@
 package com.drdisagree.teledrive.presentation.search
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -203,6 +206,8 @@ fun SearchScreen(
                         actions = selectionActions
                     )
                 } else {
+                    val searchFocus = remember { FocusRequester() }
+                    LaunchedEffect(Unit) { runCatching { searchFocus.requestFocus() } }
                     TopAppBar(
                         colors = liftedTopAppBarColors(lifted),
                         title = {
@@ -211,7 +216,7 @@ fun SearchScreen(
                                 onValueChange = viewModel::setQuery,
                                 placeholder = { Text(stringResource(Res.string.app_search_files)) },
                                 singleLine = true,
-                                modifier = Modifier.fillMaxWidth().dpadExit(),
+                                modifier = Modifier.fillMaxWidth().focusRequester(searchFocus).dpadExit(),
                                 trailingIcon = {
                                     if (state.query.isNotEmpty()) {
                                         IconButton(onClick = { viewModel.setQuery("") }) {

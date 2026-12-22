@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.channels
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -134,7 +135,7 @@ internal fun DrivePictureDialog(
                         }
                     }
                     Column {
-                        TextButton(onClick = onChooseImage) {
+                        TextButton(shape = AppButtonShape, onClick = onChooseImage) {
                             Icon(Icons.Filled.Image, contentDescription = null)
                             Text(
                                 stringResource(Res.string.channels_choose_from_device),
@@ -142,7 +143,7 @@ internal fun DrivePictureDialog(
                             )
                         }
                         if (hasPicture) {
-                            TextButton(onClick = onRemove) {
+                            TextButton(shape = AppButtonShape, onClick = onRemove) {
                                 Icon(Icons.Filled.Delete, contentDescription = null)
                                 Text(
                                     stringResource(Res.string.channels_remove_picture),
@@ -156,7 +157,7 @@ internal fun DrivePictureDialog(
         },
         confirmButton = {
             FocusRingHost {
-                TextButton(
+                TextButton(shape = AppButtonShape, 
                     onClick = {
                         val size = ChannelPhotoPreparer.SIZE
                         onPreset(DrivePictureRenderer.render(painter, color, size), size)
@@ -168,7 +169,7 @@ internal fun DrivePictureDialog(
         },
         dismissButton = {
             FocusRingHost {
-                TextButton(onClick = onDismiss) {
+                TextButton(shape = AppButtonShape, onClick = onDismiss) {
                     Text(stringResource(Res.string.common_cancel))
                 }
             }

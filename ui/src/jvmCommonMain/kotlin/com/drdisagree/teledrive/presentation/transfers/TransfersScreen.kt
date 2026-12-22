@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.drdisagree.teledrive.core.transfer.StreamTransferTracker
 import com.drdisagree.teledrive.domain.model.TransferStage
 import com.drdisagree.teledrive.domain.model.TransferState
 import com.drdisagree.teledrive.domain.model.TransferTask
@@ -263,12 +264,14 @@ fun TransfersScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             section("active", activeTitle, state.active, state.activeTotal) { transfer ->
+                // Copies through the T: drive are shown for information only: no queue entry.
+                val viaDrive = StreamTransferTracker.isStreamId(transfer.id)
                 TransferRow(
                     transfer = transfer,
-                    primaryIcon = Icons.Filled.Pause,
+                    primaryIcon = if (viaDrive) null else Icons.Filled.Pause,
                     primaryLabel = stringResource(Res.string.common_pause),
-                    onPrimary = { viewModel.pause(transfer.id) },
-                    onCancel = { viewModel.cancel(transfer.id) },
+                    onPrimary = if (viaDrive) null else ({ viewModel.pause(transfer.id) }),
+                    onCancel = if (viaDrive) null else ({ viewModel.cancel(transfer.id) }),
                     actionsFocusable = actionsFocusable(transfer),
                     modifier = itemModifier(transfer)
                 )

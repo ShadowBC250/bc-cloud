@@ -12,6 +12,7 @@ import com.drdisagree.teledrive.core.files.Hashing
 import com.drdisagree.teledrive.core.files.LocalCopyDeleter
 import com.drdisagree.teledrive.core.files.PartialDownload
 import com.drdisagree.teledrive.core.media.ThumbnailStore
+import com.drdisagree.teledrive.core.publish.PublishScheduler
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramDownloadEvent
 import com.drdisagree.teledrive.core.telegram.TelegramException
@@ -74,7 +75,8 @@ class TransferExecutor(
     private val partDownloader: PartDownloader,
     private val apkIconUploader: ApkIconUploader,
     private val localCopyDeleter: LocalCopyDeleter,
-    private val uploadVerifier: UploadVerifier
+    private val uploadVerifier: UploadVerifier,
+    private val publishScheduler: PublishScheduler
 ) {
 
     /**
@@ -144,7 +146,9 @@ class TransferExecutor(
             else -> entity.contentHash ?: Hashing.sha256(sourceFile)
         }
         if (sizeChanged || (contentHash != null && contentHash != entity.contentHash)) {
-            fileDao.upsert(entity.copy(sizeBytes = uploadSize, contentHash = contentHash))
+            // Only these two columns: writing the whole row read before hashing would undo a
+            // trash, rename or move made meanwhile.
+            fileDao.setSizeAndHash(entity.id, uploadSize, contentHash)
         }
         val supersededMessageId = entity.messageId
             ?.takeIf { transfer.type != TransferType.BACKUP }
@@ -154,16 +158,21 @@ class TransferExecutor(
         val iconFileId = apkIconUploader.uploadIconIfApk(entity, chatId, encrypt)
         val previewPath = if (encrypt) null else rawIconPath
 
+        // A file trashed before its upload started keeps its folder in preTrashFolderId; the
+        // caption must say it is in the trash, or other devices list it as a live root file.
+        val folderId = entity.folderId ?: entity.preTrashFolderId
         val manifest = RemoteFileManifest(
             fileId = entity.id,
             name = entity.name,
-            folderPath = folderPathResolver.pathOf(entity.folderId),
-            folderId = entity.folderId,
+            folderPath = folderPathResolver.pathOf(folderId),
+            folderId = folderId,
             mimeType = entity.mimeType,
             sizeBytes = uploadSize,
             contentHash = contentHash,
             hidden = entity.isHidden,
             archived = entity.isArchived,
+            favorite = entity.isFavorite,
+            trashedAt = entity.trashedAt,
             encrypted = encrypt,
             createdAt = entity.createdAt,
             modifiedAt = entity.modifiedAt,
@@ -261,6 +270,7 @@ class TransferExecutor(
                             iconFileId = iconFileId
                         )
                         fileDao.setRemoteBase(entity.id, FileBase.of(manifest).toText())
+                        publishIfChangedDuringUpload(entity.id, manifest)
                         if (transfer.type == TransferType.BACKUP) {
                             backupDao.upsertRecord(
                                 BackupRecordEntity(
@@ -303,6 +313,18 @@ class TransferExecutor(
         } finally {
             stagingFile?.delete()
         }
+    }
+
+    /**
+     * The caption was written from the row as it was when the upload started. A trash, rename or
+     * move made since then was dropped by the outbox, which has nothing to edit while the file has
+     * no message, so it is queued again now that the message exists.
+     */
+    private suspend fun publishIfChangedDuringUpload(fileId: String, manifest: RemoteFileManifest) {
+        val current = fileDao.byId(fileId) ?: return
+        if (FileBase.of(current) == FileBase.of(manifest)) return
+        fileDao.markPendingPublish(listOf(fileId))
+        publishScheduler.kick()
     }
 
     /**
@@ -397,6 +419,7 @@ class TransferExecutor(
                                 iconFileId = manifest.iconFileId
                             )
                             fileDao.setRemoteBase(entity.id, FileBase.of(manifest).toText())
+                            publishIfChangedDuringUpload(entity.id, manifest)
                             if (transfer.type == TransferType.BACKUP) {
                                 backupDao.upsertRecord(
                                     BackupRecordEntity(
@@ -645,6 +668,11 @@ class TransferExecutor(
         if (type != TransferType.BACKUP) return
         if (!settingsRepository.preferences.first().deleteAfterUpload) return
         if (fileDao.isKeptOffline(entity.id)) return
+        // the user's own file, sent in place: never deleted after upload, only unlinked
+        if (!localCopyDeleter.ownsPath(localPath)) {
+            fileDao.setLocalPath(entity.id, null)
+            return
+        }
 
         val source = File(localPath)
         if (!source.isFile || source.length() != entity.sizeBytes) return

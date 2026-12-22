@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.components
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -71,7 +72,7 @@ fun PermissionWarningCard(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(
                     onClick = onGrant,
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = AppButtonShapes,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.onErrorContainer,
                         contentColor = MaterialTheme.colorScheme.errorContainer

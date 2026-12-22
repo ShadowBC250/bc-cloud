@@ -15,6 +15,9 @@ import com.drdisagree.teledrive.data.local.dao.FolderDao
 import com.drdisagree.teledrive.data.repository.ActiveChannel
 import com.drdisagree.teledrive.domain.model.BackupTrigger
 import com.drdisagree.teledrive.domain.model.DriveChannel
+import com.drdisagree.teledrive.domain.model.LibraryCatalog
+import com.drdisagree.teledrive.domain.model.LibrarySummary
+import com.drdisagree.teledrive.domain.model.LibrarySummaryBuilder
 import com.drdisagree.teledrive.domain.model.StorageSlice
 import com.drdisagree.teledrive.domain.model.UserPreferences
 import com.drdisagree.teledrive.domain.repository.BackupRepository
@@ -47,6 +50,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -68,8 +73,13 @@ class HomeViewModel(
     private val channelRepository: ChannelRepository,
     private val powerMonitor: PowerMonitor,
     private val folderDao: FolderDao,
-    private val publishScheduler: PublishScheduler
+    private val publishScheduler: PublishScheduler,
+    catalogStatusHolder: com.drdisagree.teledrive.core.library.LibraryCatalogStatusHolder,
+    private val librarySummarySource: com.drdisagree.teledrive.presentation.library.LibrarySummarySource
 ) : ViewModel() {
+
+    /** State of the automatic game list (desktop only; stays switched off elsewhere). */
+    val catalogStatus = catalogStatusHolder.status
 
     private val missingPermissions = MutableStateFlow(permissionChecker.missingCritical())
     private val _scanning = MutableStateFlow(false)
@@ -128,6 +138,9 @@ class HomeViewModel(
         fileRepository.observeStorageByCategory(),
         backupRepository.observeLastBackupAt()
     ) { totals, slices, lastBackupAt -> Triple(totals, slices, lastBackupAt) }
+
+    val librarySummary: StateFlow<LibrarySummary> = librarySummarySource.summary
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibrarySummary())
 
     val uiState: StateFlow<HomeUiState> = combine(
         countsAndStorage,

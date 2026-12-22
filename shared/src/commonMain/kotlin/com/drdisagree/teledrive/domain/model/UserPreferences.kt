@@ -7,6 +7,8 @@ data class UserPreferences(
     val autoBackupEnabled: Boolean = false,
     val instantBackupEnabled: Boolean = true,
     val startWithComputer: Boolean = true,
+    /** Desktop: games copied into Biblioteca/roms enter catalogo.json by themselves. */
+    val autoCatalogEnabled: Boolean = false,
     val backupFolders: Set<String> = emptySet(),
     val backupWifiOnly: Boolean = false,
     val downloadDirectory: String? = null,

@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TeleDrive</string>
+    <string name="app_name">BC Cloud</string>
     <string name="app_backed_up">Загружено</string>
     <string name="app_drive_recreated">Ваш диск был удален в Telegram, поэтому был создан новый пустой диск</string>
     <string name="app_no_results">Нет результатов</string>
@@ -172,8 +172,8 @@
 
     <!-- App lock -->
     <string name="lock_no_screen_lock">Блокировка экрана недоступна на этом устройстве. Разблокировка.</string>
-    <string name="lock_prompt_title">Разблокировать TeleDrive</string>
-    <string name="lock_screen_title">TeleDrive заблокирован</string>
+    <string name="lock_prompt_title">Разблокировать BC Cloud</string>
+    <string name="lock_screen_title">BC Cloud заблокирован</string>
     <string name="lock_too_many_attempts">Слишком много попыток. Попробуйте позже.</string>
     <string name="lock_unlock">Разблокировать</string>
     <string name="session_broken_action">Войти снова</string>
@@ -202,7 +202,7 @@
     <string name="onboarding_api_id">API ID</string>
     <string name="onboarding_api_id_number">API ID должен быть числом</string>
     <string name="onboarding_choose_api_dev_tools">Выберите «API development tools» и создайте приложение. Подойдёт любое название.</string>
-    <string name="onboarding_copy_api_keys">Скопируйте api_id и api_hash в TeleDrive.</string>
+    <string name="onboarding_copy_api_keys">Скопируйте api_id и api_hash в BC Cloud.</string>
     <string name="onboarding_get_api_keys">Получить ключи API</string>
     <string name="onboarding_my_telegram_org">my.telegram.org</string>
     <string name="onboarding_one_time_setup_keys">Однократная настройка. Ключи хранятся на устройстве в зашифрованном виде.</string>
@@ -266,7 +266,7 @@
     <string name="onboarding_allow_media">Разрешить доступ к медиа</string>
     <string name="onboarding_files_access_covers_documents">Доступ ко всем файлам включает документы, загрузки и SD-карту. Без него бэкап этих папок недоступен.</string>
     <string name="onboarding_storage_access">Доступ к хранилищу</string>
-    <string name="onboarding_teledrive_needs_media_files">TeleDrive требуется доступ к вашим файлам для резервного копирования и уведомления для отображения прогресса.</string>
+    <string name="onboarding_teledrive_needs_media_files">BC Cloud требуется доступ к вашим файлам для резервного копирования и уведомления для отображения прогресса.</string>
 
     <!-- Onboarding: drive setup -->
     <string name="onboarding_channel_files_in_channel">Файлов в канале: %1$d</string>
@@ -390,6 +390,8 @@
     <string name="files_share_needs_local">Скачайте эти файлы перед отправкой</string>
     <string name="files_show_in_file_manager">Показать в файловом менеджере</string>
     <string name="files_sort">Сортировка</string>
+    <string name="files_view_list">Показать списком</string>
+    <string name="files_view_grid">Показать сеткой</string>
     <string name="files_sort_ascending">По возрастанию</string>
     <string name="files_sort_backup_status">Статус копии</string>
     <string name="files_sort_date_added">Дата добавления</string>
@@ -616,7 +618,7 @@
 
     <!-- Drives and channels -->
     <string name="channels_channel_container">channel-container</string>
-    <string name="channels_create_one_teledrive_store">Создайте диск, и TeleDrive будет сохранять ваши файлы в этом приватном канале.</string>
+    <string name="channels_create_one_teledrive_store">Создайте диск, и BC Cloud будет сохранять ваши файлы в этом приватном канале.</string>
     <string name="channels_creates_private_channel_account">Создает приватный канал в вашем аккаунте. Имя помогает различать диски.</string>
     <string name="channels_creating_drive">Создание диска</string>
     <string name="channels_delete_confirm_hint">Введите %1$s для подтверждения</string>
@@ -878,9 +880,9 @@
     <!-- Permissions -->
     <string name="permission_all_files_rationale">Требуется для бэкапа документов, загрузок и папок на SD-карте</string>
     <string name="permission_all_files_title">Доступ ко всем файлам</string>
-    <string name="permission_battery_rationale">Не даёт системе останавливать отправку и синхронизацию после закрытия TeleDrive</string>
+    <string name="permission_battery_rationale">Не даёт системе останавливать отправку и синхронизацию после закрытия BC Cloud</string>
     <string name="permission_battery_title">Работа в фоне без ограничений</string>
-    <string name="permission_missing_message">TeleDrive не может прочитать %1$s без разрешения.</string>
+    <string name="permission_missing_message">BC Cloud не может прочитать %1$s без разрешения.</string>
     <string name="permission_not_allowed">Запрещено \u00b7 %1$s</string>
     <string name="permission_notifications_rationale">Показывает прогресс передач и бэкапа</string>
     <string name="permission_notifications_title">Уведомления</string>
@@ -903,6 +905,8 @@
     <string name="picker_use_saf">Использовать системный SAF</string>
 
     <!-- About -->
+    <string name="about_based_on">Основано на TeleDrive (Mahmudul Hasan Khan, DrDisagree), изменено. Лицензия Apache 2.0.</string>
+    <string name="about_original_project">Исходный проект</string>
     <string name="about_auto_check">Автопроверка</string>
     <string name="about_auto_check_summary">Проверяет наличие новой версии раз в день</string>
     <string name="about_check_updates">Проверить обновления</string>
@@ -1030,4 +1034,280 @@
     <string name="channels_remove_picture">Удалить изображение</string>
     <string name="channels_updating_picture">Обновление изображения…</string>
     <string name="error_image_unreadable">Не удалось прочитать изображение</string>
+    <string name="shell_send_games">Отправить игры</string>
+    <string name="shell_open_drive">Открыть %1$s</string>
+    <string name="shell_search">Поиск</string>
+    <string name="shell_all_library">Вся библиотека</string>
+    <string name="shell_library_empty">В облаке пока нет систем</string>
+    <string name="shell_maker_arcade">Аркады</string>
+    <string name="shell_maker_other">Другие</string>
+    <string name="shell_open_transfers">Открыть передачи</string>
+    <string name="shell_progress">%1$s из %2$s, %3$s</string>
+    <string name="shell_eta">Готово через %1$s</string>
+    <string name="overview_col_system">Система</string>
+    <string name="overview_col_games">Игры</string>
+    <string name="overview_col_files">Файлы</string>
+    <string name="overview_col_space">Место</string>
+    <string name="overview_today">Сегодня</string>
+    <string name="overview_connection">Подключение</string>
+    <string name="overview_catalog">Список игр</string>
+    <string name="overview_empty">В облаке пока нет систем. Скопируйте игры в Biblioteca/roms/&lt;система&gt; на диске или нажмите «Отправить игры».</string>
+    <string name="overview_share">%1$s занимает %2$s места.</string>
+    <plurals name="overview_title">
+        <item quantity="one">%1$s игра в облаке, %2$s</item>
+        <item quantity="few">%1$s игры в облаке, %2$s</item>
+        <item quantity="many">%1$s игр в облаке, %2$s</item>
+        <item quantity="other">%1$s игры в облаке, %2$s</item>
+    </plurals>
+    <string name="ficha_empty">Выберите файл в списке, чтобы увидеть сведения.</string>
+    <string name="ficha_language">Язык</string>
+    <string name="ficha_portuguese">Португальский (PT-BR)</string>
+    <string name="ficha_other_language">Оригинал</string>
+    <string name="ficha_size">Размер</string>
+    <string name="ficha_sent">Добавлен</string>
+    <string name="ficha_file">Тип</string>
+    <string name="ficha_where">Где находится</string>
+    <string name="ficha_cloud">В облаке</string>
+    <string name="ficha_sending">Ещё не в облаке</string>
+    <string name="ficha_this_pc">На этом компьютере</string>
+    <string name="ficha_not_here">Только в облаке</string>
+    <string name="shell_keep">Хранить на ПК</string>
+    <string name="shell_close_transfers">Закрыть передачи</string>
+    <string name="shell_attention">Требуют внимания</string>
+    <string name="shell_outside_cloud">Не в облаке</string>
+    <string name="shell_portuguese">На португальском</string>
+    <string name="shell_on_pc">На этом компьютере</string>
+    <string name="overview_col_pt">PT-BR</string>
+    <string name="list_outside_hint">Файлы библиотеки, которые ещё не отправлены. BC-250 видит только то, что в облаке.</string>
+    <string name="list_portuguese_hint">Файлы с PT-BR или BR в имени либо в папке PT-BR.</string>
+    <string name="list_attention_hint">Что не удалось включить в список игр и почему.</string>
+    <string name="list_col_file">Файл</string>
+    <string name="list_col_reason">Причина</string>
+    <string name="list_col_state">Состояние</string>
+    <string name="list_state_cloud">В облаке</string>
+    <string name="list_state_waiting">Ожидает отправки</string>
+    <string name="list_empty">Здесь пусто.</string>
+    <string name="bc_no_list">Списка игр пока нет</string>
+    <string name="bc_updating">Синхронизация списка</string>
+    <string name="bc_ok">Список актуален</string>
+    <string name="bc_sent_at">Последний список записан: %1$s</string>
+    <string name="bc_note">BC-250 читает этот список из облака.</string>
+    <string name="speed_title">Скорость за последний час</string>
+    <string name="speed_idle">Сейчас ничего не передаётся.</string>
+    <string name="speed_now">Сейчас: %1$s</string>
+    <plurals name="shell_selected">
+        <item quantity="one">Выбран %1$s</item>
+        <item quantity="few">Выбрано %1$s</item>
+        <item quantity="many">Выбрано %1$s</item>
+        <item quantity="other">Выбрано %1$s</item>
+    </plurals>
+    <plurals name="bc_waiting">
+        <item quantity="one">%1$s файл ещё не в списке</item>
+        <item quantity="few">%1$s файла ещё не в списке</item>
+        <item quantity="many">%1$s файлов ещё не в списке</item>
+        <item quantity="other">%1$s файла ещё не в списке</item>
+    </plurals>
+    <plurals name="bc_games">
+        <item quantity="one">В списке %1$s игра</item>
+        <item quantity="few">В списке %1$s игры</item>
+        <item quantity="many">В списке %1$s игр</item>
+        <item quantity="other">В списке %1$s игры</item>
+    </plurals>
+    <string name="overview_col_on_pc">На ПК</string>
+    <string name="overview_col_last">Последняя отправка</string>
+    <string name="overview_games_share">На %1$s и %2$s приходится %3$s игр.</string>
+    <string name="overview_more_title">Другие системы</string>
+    <string name="overview_more_hint">Выберите на ПК папку системы для отправки. До выбора ничего не отправляется.</string>
+    <string name="overview_choose_to_send">Выбрать, что отправить</string>
+    <string name="day_today">сегодня, %1$s</string>
+    <string name="day_yesterday">вчера, %1$s</string>
+    <string name="week_title">Игры, отправленные за неделю</string>
+    <string name="games_empty_title">%1$s пуст</string>
+    <string name="games_empty_hint">Скопируйте игры в папку %1$s на T: или нажмите «Отправить игры».</string>
+    <string name="games_filter_all">Все</string>
+    <string name="games_filter_sending">Отправляются</string>
+    <string name="games_filter_attention">Требуют внимания</string>
+    <string name="games_col_name">Название</string>
+    <string name="games_col_date">Дата</string>
+    <string name="state_cloud_only">Только в облаке</string>
+    <string name="state_on_pc">На этом компьютере</string>
+    <string name="state_sending">Отправляется</string>
+    <string name="state_waiting">Ожидает отправки</string>
+    <string name="state_attention">Требует внимания</string>
+    <string name="menu_reveal">Показать на %1$s</string>
+    <string name="menu_keep">Хранить на этом компьютере</string>
+    <string name="menu_free">Освободить место (только облако)</string>
+    <string name="menu_details">Подробности</string>
+    <string name="menu_trash">В корзину</string>
+    <string name="free_title">Освободить место?</string>
+    <string name="free_message">Копия %1$s удаляется с этого компьютера. Из облака ничего не удаляется, можно скачать снова.</string>
+    <string name="free_place">Где</string>
+    <string name="free_now">Сейчас</string>
+    <string name="free_after">После</string>
+    <string name="free_cloud">Облако</string>
+    <string name="free_has">Есть</string>
+    <string name="free_in_list">В списке</string>
+    <string name="free_not_in_list">Не в списке</string>
+    <string name="free_this_pc">Этот компьютер</string>
+    <string name="free_free">Освобождено</string>
+    <string name="ficha_in_list">В списке BC-250</string>
+    <string name="ficha_not_in_list">Ещё не в списке BC-250</string>
+    <string name="offline_title">Нет соединения</string>
+    <string name="offline_since">Передачи остановились в %1$s. Ничего не потеряно: они продолжатся, когда появится интернет.</string>
+    <string name="offline_retry">Повторить сейчас</string>
+    <string name="panel_title">Передачи</string>
+    <string name="panel_pause_all">Приостановить все</string>
+    <string name="panel_resume_all">Продолжить все</string>
+    <string name="panel_collapse">Свернуть</string>
+    <string name="bc_listed">%1$s из %2$s файлов уже в списке</string>
+    <string name="attention_open_system">Открыть систему</string>
+    <plurals name="overview_sending">
+        <item quantity="one">Отправляется %1$s</item>
+        <item quantity="few">Отправляются %1$s</item>
+        <item quantity="many">Отправляются %1$s</item>
+        <item quantity="other">Отправляются %1$s</item>
+    </plurals>
+    <plurals name="attention_see_all">
+        <item quantity="one">Показать</item>
+        <item quantity="few">Показать все %1$s</item>
+        <item quantity="many">Показать все %1$s</item>
+        <item quantity="other">Показать все %1$s</item>
+    </plurals>
+    <plurals name="games_subtitle">
+        <item quantity="one">%1$s игра, %2$s</item>
+        <item quantity="few">%1$s игры, %2$s</item>
+        <item quantity="many">%1$s игр, %2$s</item>
+        <item quantity="other">%1$s игры, %2$s</item>
+    </plurals>
+    <plurals name="free_message_many">
+        <item quantity="one">Копия %1$s игры удаляется с компьютера. Из облака ничего не удаляется.</item>
+        <item quantity="few">Копии %1$s игр удаляются с компьютера. Из облака ничего не удаляется.</item>
+        <item quantity="many">Копии %1$s игр удаляются с компьютера. Из облака ничего не удаляется.</item>
+        <item quantity="other">Копии %1$s игр удаляются с компьютера. Из облака ничего не удаляется.</item>
+    </plurals>
+    <string name="tp_col_game">Игра</string>
+    <string name="tp_col_type">Тип</string>
+    <string name="tp_col_progress">Ход</string>
+    <string name="tp_col_speed">Скорость</string>
+    <string name="tp_col_left">Осталось</string>
+    <string name="tp_queue">В очереди, %1$s-й</string>
+    <string name="tp_failed">Остановлено на середине</string>
+    <string name="tp_paused">Пауза</string>
+    <string name="tp_done_at">Отправлено %1$s</string>
+    <string name="tp_download">Загрузка</string>
+    <string name="tp_empty">Сейчас передач нет.</string>
+    <string name="tp_pause">Пауза</string>
+    <string name="tp_resume">Продолжить</string>
+    <string name="tp_cancel">Отмена</string>
+    <string name="tp_retry">Отправить снова</string>
+    <string name="list_cloud_only_hint">Игры в облаке, которые не занимают место на этом компьютере.</string>
+    <string name="list_on_pc_hint">Игры с копией на этом компьютере. Освобождение места удаляет только эту копию.</string>
+    <string name="attention_locate">Найти файл</string>
+    <string name="attention_formats">Принимаемые форматы</string>
+    <string name="formats_title">Форматы: %1$s</string>
+    <string name="formats_intro">Список игр принимает файлы с такими расширениями:</string>
+    <string name="formats_unknown">Папка %1$s не названа по известной системе. Используйте имя папки ES-DE (например nes, snes, psx).</string>
+    <string name="collection_not_set">Выберите папку коллекции на этом ПК, чтобы увидеть, чего ещё нет в облаке.</string>
+    <string name="collection_choose">Папка коллекции</string>
+    <string name="collection_change">Сменить папку</string>
+    <string name="collection_recount">Пересчитать</string>
+    <string name="collection_counting">Подсчёт коллекции… пока %1$s систем.</string>
+    <string name="collection_unreadable">Не удалось прочитать %1$s.</string>
+    <string name="collection_none_missing">Все системы коллекции уже в облаке.</string>
+    <string name="collection_missing_size">%1$s игр, %2$s</string>
+    <string name="collection_send">Отправить</string>
+    <string name="collection_send_hint">Системы коллекции, которых ещё нет в облаке. Ничего не отправляется, пока вы не нажмёте «Отправить».</string>
+    <string name="collection_other_folder">Другая папка…</string>
+    <string name="bc_new_appear">Новые появятся на BC-250, когда список будет готов.</string>
+    <plurals name="tp_more">
+        <item quantity="one">И ещё %1$s в очереди.</item>
+        <item quantity="few">И ещё %1$s в очереди.</item>
+        <item quantity="many">И ещё %1$s в очереди.</item>
+        <item quantity="other">И ещё %1$s в очереди.</item>
+    </plurals>
+    <plurals name="collection_missing">
+        <item quantity="one">Ещё %1$s система не в облаке</item>
+        <item quantity="few">Ещё %1$s системы не в облаке</item>
+        <item quantity="many">Ещё %1$s систем не в облаке</item>
+        <item quantity="other">Ещё %1$s системы не в облаке</item>
+    </plurals>
+    <string name="free_unlink_title">Больше не считать копией?</string>
+    <string name="free_unlink_confirm">Не считать</string>
+    <string name="free_still_used">%1$s по-прежнему занято</string>
+    <string name="library_upload_nothing">Нечего отправлять: библиотека игр принимает только игры нужной системы (текст, картинки и сохранения не отправляются).</string>
+    <string name="overview_files_cell">%1$s файл.</string>
+    <string name="collection_no_systems">Ни одна папка в %1$s не названа по системе (например nes, snes, psx).</string>
+    <plurals name="free_originals">
+        <item quantity="one">%1$s файл — ваш оригинал вне папок BC Cloud: он остаётся на месте и лишь перестаёт считаться копией на этом компьютере. Место не освобождается.</item>
+        <item quantity="few">%1$s файла — ваши оригиналы вне папок BC Cloud: они остаются на месте и лишь перестают считаться копиями на этом компьютере. Место не освобождается.</item>
+        <item quantity="many">%1$s файлов — ваши оригиналы вне папок BC Cloud: они остаются на месте и лишь перестают считаться копиями на этом компьютере. Место не освобождается.</item>
+        <item quantity="other">%1$s файла — ваши оригиналы вне папок BC Cloud: они остаются на месте и лишь перестают считаться копиями на этом компьютере. Место не освобождается.</item>
+    </plurals>
+    <plurals name="overview_files_outside_list">
+        <item quantity="one">И ещё %1$s файл в системах, которых пока нет в списке игр.</item>
+        <item quantity="few">И ещё %1$s файла в системах, которых пока нет в списке игр.</item>
+        <item quantity="many">И ещё %1$s файлов в системах, которых пока нет в списке игр.</item>
+        <item quantity="other">И ещё %1$s файла в системах, которых пока нет в списке игр.</item>
+    </plurals>
+    <plurals name="games_subtitle_files">
+        <item quantity="one">%1$s файл, %2$s</item>
+        <item quantity="few">%1$s файла, %2$s</item>
+        <item quantity="many">%1$s файлов, %2$s</item>
+        <item quantity="other">%1$s файла, %2$s</item>
+    </plurals>
+    <string name="home_section_library">Библиотека игр</string>
+    <plurals name="library_games">
+        <item quantity="one">%1$d игра</item>
+        <item quantity="few">%1$d игры</item>
+        <item quantity="many">%1$d игр</item>
+        <item quantity="other">%1$d игры</item>
+    </plurals>
+    <string name="library_catalog_ok">Список актуален</string>
+    <string name="library_catalog_updating">Обновление списка…</string>
+    <string name="library_catalog_error">Пока не удалось обновить список</string>
+    <plurals name="library_catalog_attention">
+        <item quantity="one">%1$d объект требует внимания</item>
+        <item quantity="few">%1$d объекта требуют внимания</item>
+        <item quantity="many">%1$d объектов требуют внимания</item>
+        <item quantity="other">%1$d объекта требуют внимания</item>
+    </plurals>
+    <string name="library_catalog_attention_title">Объекты, требующие внимания</string>
+    <string name="library_catalog_close">Закрыть</string>
+    <string name="library_why_extension">Необычный тип файла: не добавлен в список</string>
+    <string name="library_why_folder">Папка не является папкой игры (.ps3dir): не добавлена в список</string>
+    <string name="library_why_repeated">У другой игры этой системы такое же название</string>
+    <string name="library_why_loose_disc">Отдельный файл .bin в дисковой системе: скопируйте также его .cue</string>
+    <string name="library_why_system">Неизвестная папка системы</string>
+    <string name="library_why_incomplete">Отсутствуют файлы, указанные игрой</string>
+    <string name="library_why_empty">Пустой файл</string>
+    <string name="library_why_partial">Часть файлов этой игры пропала из облака; игра оставлена в списке</string>
+    <string name="library_why_folder_missing">Папка системы отсутствует; её игры оставлены в списке</string>
+    <string name="library_why_upload_failed">Не удалось загрузить в облако</string>
+    <string name="library_why_no_hash">Не удалось прочитать файл для проверки</string>
+    <string name="library_why_other">Требует проверки</string>
+    <string name="settings_auto_catalog_title">Автоматический список игр</string>
+    <string name="settings_auto_catalog_summary">Игры, скопированные в Biblioteca/roms, сами добавляются в catalogo.json после полной загрузки в облако. Список записывает только этот компьютер.</string>
+    <string name="library_system_line">%1$s · %2$s</string>
+    <string name="library_open_system">Открыть %1$s</string>
+    <string name="files_keep_on_computer">Хранить на этом компьютере</string>
+    <string name="files_free_cloud_only">Освободить место (только в облаке)</string>
+    <string name="files_free_title">Освободить место?</string>
+    <string name="files_free_message">Копии, созданные приложением, будут удалены с этого компьютера. Ваши собственные файлы, отправленные из своего расположения, останутся на месте и не освободят пространство. Из облака ничего не удаляется.</string>
+    <string name="files_free_confirm">Освободить</string>
+    <string name="files_free_blocked">Файлы ещё загружаются в облако: %1$d. Дождитесь окончания загрузки.</string>
+    <string name="files_free_nothing">Освобождать нечего: эти файлы уже только в облаке.</string>
+    <string name="files_col_name">Имя</string>
+    <string name="files_col_size">Размер</string>
+    <string name="files_col_date">Изменён</string>
+    <string name="files_col_status">Состояние</string>
+    <string name="situation_cloud_only">Только в облаке</string>
+    <string name="situation_on_computer">На этом компьютере</string>
+    <string name="situation_kept">Хранится на этом компьютере</string>
+    <string name="situation_downloading">Скачивание</string>
+    <string name="situation_uploading">Загрузка в облако</string>
+    <string name="situation_upload_failed">Ошибка загрузки</string>
+    <string name="situation_only_here">Только на этом компьютере</string>
+    <string name="settings_share_debug_log">Поделиться журналом</string>
+    <string name="settings_share_debug_log_subtitle">Отправить журнал отладки, чтобы приложить его к отчёту об ошибке</string>
+    <string name="settings_debug_log_empty">Пока ничего не записано. Воспроизведите проблему, затем поделитесь журналом.</string>
 </resources>

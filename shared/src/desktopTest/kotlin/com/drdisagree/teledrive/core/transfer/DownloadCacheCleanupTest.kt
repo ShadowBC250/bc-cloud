@@ -11,6 +11,7 @@ import com.drdisagree.teledrive.data.local.entity.FileEntity
 import com.drdisagree.teledrive.data.local.entity.TransferEntity
 import com.drdisagree.teledrive.data.remote.telegram.ManifestCodec
 import com.drdisagree.teledrive.data.repository.ActiveChannel
+import com.drdisagree.teledrive.data.repository.CountingScheduler
 import com.drdisagree.teledrive.data.repository.FakeSettings
 import com.drdisagree.teledrive.data.repository.FolderPathResolver
 import com.drdisagree.teledrive.data.repository.SyncHarness
@@ -177,7 +178,8 @@ class DownloadCacheCleanupTest {
             ),
             apkIconUploader = ApkIconUploader(unused(), unused(), StreamCrypto(), unused(), unused()),
             localCopyDeleter = unused(),
-            uploadVerifier = UploadVerifier(telegram, StreamCrypto(), unused())
+            uploadVerifier = UploadVerifier(telegram, StreamCrypto(), unused()),
+            publishScheduler = CountingScheduler()
         )
     }
 }

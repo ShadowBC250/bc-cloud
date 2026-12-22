@@ -150,7 +150,7 @@ val desktopModule = module {
     singleOf(::ExternalMediaPlayer)
     singleOf(::DesktopFileImporter) bind FileImporter::class
     singleOf(::DesktopPendingShare) bind PendingShare::class
-    singleOf(::DesktopLocalCopyDeleter) bind LocalCopyDeleter::class
+    single<LocalCopyDeleter> { DesktopLocalCopyDeleter(get<AppStoragePaths>(), get<com.drdisagree.teledrive.domain.repository.SettingsRepository>()) }
     singleOf(::DesktopSpaceCleanupScheduler) bind SpaceCleanupScheduler::class
     singleOf(::DesktopMediaMetadataExtractor) bind MediaMetadataExtractor::class
     singleOf(::DesktopThumbnailStore) bind ThumbnailStore::class

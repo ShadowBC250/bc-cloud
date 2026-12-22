@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.applock
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -85,7 +86,7 @@ fun LockScreen(onUnlocked: () -> Unit) {
             Spacer(Modifier.height(28.dp))
             Button(
                 onClick = { promptTrigger++ },
-                shapes = ButtonDefaults.shapes()
+                shapes = AppButtonShapes
             ) {
                 Icon(Icons.Filled.Fingerprint, contentDescription = null)
                 Spacer(Modifier.size(8.dp))

@@ -109,6 +109,22 @@ interface TransferDao {
     fun observeActiveCount(): Flow<Int>
 
     @Query(
+        """SELECT COALESCE(SUM(CASE WHEN state IN ('QUEUED', 'RUNNING') THEN 1 ELSE 0 END), 0) AS active,
+                  COALESCE(SUM(sizeBytes), 0) AS totalBytes,
+                  COALESCE(SUM(CASE WHEN state = 'COMPLETED' THEN sizeBytes
+                                    ELSE MIN(MAX(transferredBytes, 0), sizeBytes) END), 0) AS doneBytes,
+                  COALESCE(SUM(CASE WHEN state = 'RUNNING' THEN speedBytesPerSecond ELSE 0 END), 0) AS bytesPerSecond,
+                  (SELECT COALESCE(SUM(sizeBytes), 0) FROM transfers WHERE state = 'COMPLETED'
+                      AND sizeBytes <= 20971520
+                      AND completedAt >= CAST(strftime('%s', 'now') AS INTEGER) * 1000 - 60000) AS smallLastMinute
+           FROM transfers
+           WHERE state IN ('QUEUED', 'RUNNING')
+              OR (state = 'COMPLETED' AND completedAt >=
+                  (SELECT MIN(createdAt) FROM transfers WHERE state IN ('QUEUED', 'RUNNING')))"""
+    )
+    fun observeTotals(): Flow<com.drdisagree.teledrive.domain.model.TransferTotals>
+
+    @Query(
         """SELECT * FROM transfers
            WHERE type = 'DOWNLOAD' AND fileId IS NOT NULL AND state IN ('QUEUED', 'RUNNING')"""
     )

@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.components
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -58,14 +59,14 @@ fun UpdateDialog(
         },
         confirmButton = {
             FocusRingHost {
-                Button(onClick = onDownload, shapes = ButtonDefaults.shapes()) {
+                Button(onClick = onDownload, shapes = AppButtonShapes) {
                     Text(stringResource(Res.string.about_update_download))
                 }
             }
         },
         dismissButton = {
             FocusRingHost {
-                OutlinedButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                OutlinedButton(onClick = onDismiss, shapes = AppButtonShapes) {
                     Text(stringResource(Res.string.about_update_later))
                 }
             }

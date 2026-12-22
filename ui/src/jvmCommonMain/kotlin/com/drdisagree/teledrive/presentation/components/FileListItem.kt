@@ -48,7 +48,9 @@ fun FileListItem(
     showFavorite: Boolean = true,
     showAvailableOffline: Boolean = true,
     status: (@Composable () -> Unit)? = null,
-    checked: Boolean = selected
+    checked: Boolean = selected,
+    /** Columns for size, date and situation, as in a file manager's details view. */
+    details: Boolean = false
 ) {
     val compact = LocalCompactLayout.current
     val background = if (selected) {
@@ -102,7 +104,7 @@ fun FileListItem(
                     modifier = Modifier.weight(1f, fill = false)
                 )
             }
-            if (!compact) {
+            if (!compact && !details) {
                 Text(
                     text = stringResource(
                         Res.string.common_file_size_and_date,
@@ -114,7 +116,7 @@ fun FileListItem(
                 )
             }
         }
-        if (file.isFavorite && showFavorite) {
+        if (file.isFavorite && showFavorite && !details) {
             Spacer(Modifier.width(6.dp))
             Icon(
                 imageVector = Icons.Filled.Star,
@@ -122,6 +124,10 @@ fun FileListItem(
                 modifier = Modifier.size(14.dp),
                 tint = MaterialTheme.colorScheme.tertiary
             )
+        }
+        if (details) {
+            FileDetailCells(file)
+            return@Row
         }
         if (file.isAvailableOffline && showAvailableOffline) {
             Spacer(Modifier.width(6.dp))

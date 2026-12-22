@@ -151,4 +151,7 @@ interface FileRepository {
     suspend fun freeUpSpace(): AppResult<LocalCleanup>
 
     fun needsLocalCopyConsent(): Boolean
+
+    /** Whether [path] is the app's own copy, which freeing space deletes; else the user's file, only unlinked. */
+    fun isAppCopy(path: String): Boolean = true
 }

@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.proxy
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -680,7 +681,7 @@ private fun ProxyEditorSheet(
                 ) {
                     OutlinedButton(
                         onClick = onDismiss,
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = AppButtonShapes,
                         modifier = Modifier.weight(1f)
                     ) { Text(stringResource(Res.string.common_cancel)) }
                     Button(
@@ -705,7 +706,7 @@ private fun ProxyEditorSheet(
                                 )
                             )
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = AppButtonShapes,
                         enabled = valid,
                         modifier = Modifier.weight(1f)
                     ) { Text(stringResource(Res.string.common_save)) }
@@ -757,12 +758,12 @@ private fun ImportLinkSheet(onImport: (String) -> Unit, onDismiss: () -> Unit) {
                 ) {
                     OutlinedButton(
                         onClick = onDismiss,
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = AppButtonShapes,
                         modifier = Modifier.weight(1f)
                     ) { Text(stringResource(Res.string.common_cancel)) }
                     Button(
                         onClick = { onImport(link) },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = AppButtonShapes,
                         enabled = link.isNotBlank(),
                         modifier = Modifier.weight(1f)
                     ) { Text(stringResource(Res.string.proxy_import)) }

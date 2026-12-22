@@ -8,6 +8,9 @@ import org.koin.dsl.module
 val transferEngineModule = module {
     singleOf(::ApkIconUploader)
     singleOf(::PartUploader)
+    single { StreamTransferTracker() }
+    single { com.drdisagree.teledrive.core.library.LibraryCatalogStatusHolder() }
+    singleOf(::StreamingImporter)
     singleOf(::PartDownloader)
     single { UploadVerifier(get(), get(), get()) }
     singleOf(::DamagedUploads)

@@ -13,6 +13,8 @@ import com.drdisagree.teledrive.resources.album_not_in_folder
 import com.drdisagree.teledrive.presentation.channels.ChannelsScreen
 import com.drdisagree.teledrive.presentation.collection.CollectionScreen
 import com.drdisagree.teledrive.presentation.files.FilesScreen
+import com.drdisagree.teledrive.presentation.files.FilesWithDetail
+import com.drdisagree.teledrive.presentation.library.LibraryListScreen
 import com.drdisagree.teledrive.presentation.gallery.GalleryScreen
 import com.drdisagree.teledrive.presentation.home.HomeScreen
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformScreens
@@ -95,8 +97,13 @@ fun AppNavHost(
             UnderBottomBar {
                 val filesRoute = entry.toRoute<Route.Files>()
                 val isRoot = filesRoute.folderId == null
+                FilesWithDetail(filesRoute.folderId, filesRoute.pickUpload) { filesViewModel ->
                 FilesScreen(
+                    viewModel = filesViewModel,
                     focusFileId = filesRoute.focusFileId,
+                    pickUploadOnOpen = filesRoute.pickUpload,
+                    pickFolderOnOpen = filesRoute.pickFolder,
+                    uploadPathOnOpen = filesRoute.uploadPath,
                     onOpenFolder = { navController.navigateOnce(Route.Files(it)) },
                     onOpenCrumb = { folderId ->
                         val route = Route.Files(folderId)
@@ -118,6 +125,7 @@ fun AppNavHost(
                     },
                     onBack = if (isRoot) null else ({ navController.popBackStackOnce() })
                 )
+                }
             }
         }
         composable<Route.Gallery> {
@@ -173,6 +181,9 @@ fun AppNavHost(
                     navController.navigateOnce(Route.Files(folderId, fileId))
                 }
             )
+        }
+        composable<Route.LibraryList> {
+            LibraryListScreen(onOpenFolder = { navController.navigateOnce(Route.Files(it)) })
         }
         composable<Route.Collection> {
             CollectionScreen(

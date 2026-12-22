@@ -1,5 +1,7 @@
 package com.drdisagree.teledrive.presentation.settings
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
+import com.drdisagree.teledrive.presentation.theme.AppButtonShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -120,7 +122,7 @@ fun KeyBackupDialog(
             FocusRingHost {
                 Button(
                     onClick = { onConfirm(passphrase, hint.trim()) },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = AppButtonShapes,
                     enabled = !working && passphrase.length >= MIN_LENGTH && passphrase == repeated
                 ) { Text(stringResource(Res.string.settings_save_backup)) }
             }
@@ -129,7 +131,7 @@ fun KeyBackupDialog(
             FocusRingHost {
                 OutlinedButton(
                     onClick = onDismiss,
-                    shapes = ButtonDefaults.shapes()
+                    shapes = AppButtonShapes
                 ) { Text(stringResource(Res.string.common_cancel)) }
             }
         }
@@ -159,7 +161,7 @@ fun KeyRestoreDialog(
                     )
                     Spacer(Modifier.height(8.dp))
                     when (hint) {
-                        is KeyHint.Unknown -> TextButton(
+                        is KeyHint.Unknown -> TextButton(shape = AppButtonShape, 
                             onClick = onShowHint,
                             contentPadding = PaddingValues(0.dp)
                         ) { Text(stringResource(Res.string.settings_forgot_show_hint)) }
@@ -200,7 +202,7 @@ fun KeyRestoreDialog(
             FocusRingHost {
                 Button(
                     onClick = { onConfirm(passphrase) },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = AppButtonShapes,
                     enabled = passphrase.isNotEmpty() && !working
                 ) { Text(stringResource(Res.string.common_restore)) }
             }
@@ -209,7 +211,7 @@ fun KeyRestoreDialog(
             FocusRingHost {
                 OutlinedButton(
                     onClick = onDismiss,
-                    shapes = ButtonDefaults.shapes()
+                    shapes = AppButtonShapes
                 ) { Text(stringResource(Res.string.common_cancel)) }
             }
         }

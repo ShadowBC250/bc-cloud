@@ -1,0 +1,21 @@
+BC Cloud
+Copyright 2026 the BC Cloud contributors
+
+This product is a modified version of TeleDrive.
+
+TeleDrive
+Copyright 2026 Mahmudul Hasan Khan (DrDisagree)
+https://github.com/Mahmud0808/TeleDrive
+
+TeleDrive is licensed under the Apache License, Version 2.0 (see the LICENSE
+file). This fork changes the name, the look of the desktop app, the virtual
+drive, the game library features and other parts of the code. Those changes are
+distributed under the same license. The names "TeleDrive" and "DrDisagree" and
+the original logo are not used to suggest that the original author endorses
+this fork.
+
+Third-party data
+- Arcade game titles: names from the MAME project (https://www.mamedev.org).
+- System names and file extensions: based on ES-DE (https://es-de.org).
+- Box art links: libretro-thumbnails (https://github.com/libretro-thumbnails);
+  the images are not part of this repository.

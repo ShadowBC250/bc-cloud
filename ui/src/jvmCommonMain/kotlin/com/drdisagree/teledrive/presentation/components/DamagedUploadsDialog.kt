@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.components
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
@@ -39,7 +40,7 @@ fun DamagedUploadsDialog(fileNames: List<String>, onDismiss: () -> Unit) {
         },
         confirmButton = {
             FocusRingHost {
-                Button(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                Button(onClick = onDismiss, shapes = AppButtonShapes) {
                     Text(stringResource(Res.string.common_dismiss))
                 }
             }

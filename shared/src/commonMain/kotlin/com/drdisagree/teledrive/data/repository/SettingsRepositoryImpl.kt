@@ -77,6 +77,7 @@ class SettingsRepositoryImpl(
                 ?: defaults.instantBackupEnabled,
             startWithComputer = this[PreferenceKeys.START_WITH_COMPUTER]
                 ?: defaults.startWithComputer,
+            autoCatalogEnabled = this[PreferenceKeys.AUTO_CATALOG] ?: defaults.autoCatalogEnabled,
             backupFolders = this[PreferenceKeys.BACKUP_FOLDERS] ?: defaults.backupFolders,
             backupWifiOnly = this[PreferenceKeys.BACKUP_WIFI_ONLY] ?: defaults.backupWifiOnly,
             downloadDirectory = this[PreferenceKeys.DOWNLOAD_DIRECTORY],
@@ -179,6 +180,13 @@ class SettingsRepositoryImpl(
         this[PreferenceKeys.AUTO_BACKUP_ENABLED] = prefs.autoBackupEnabled
         this[PreferenceKeys.INSTANT_BACKUP_ENABLED] = prefs.instantBackupEnabled
         this[PreferenceKeys.START_WITH_COMPUTER] = prefs.startWithComputer
+        // Stored only when it differs from the default, so changing the default later reaches
+        // everyone who never touched the switch.
+        if (prefs.autoCatalogEnabled != UserPreferences().autoCatalogEnabled) {
+            this[PreferenceKeys.AUTO_CATALOG] = prefs.autoCatalogEnabled
+        } else {
+            remove(PreferenceKeys.AUTO_CATALOG)
+        }
         this[PreferenceKeys.BACKUP_FOLDERS] = prefs.backupFolders
         this[PreferenceKeys.BACKUP_WIFI_ONLY] = prefs.backupWifiOnly
         prefs.downloadDirectory?.let { this[PreferenceKeys.DOWNLOAD_DIRECTORY] = it }

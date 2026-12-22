@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.home
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -58,6 +59,8 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -148,7 +151,30 @@ import com.drdisagree.teledrive.resources.home_scan_now
 import com.drdisagree.teledrive.resources.home_scanning
 import com.drdisagree.teledrive.resources.home_section_favorites
 import com.drdisagree.teledrive.resources.home_section_recent
+import com.drdisagree.teledrive.resources.home_section_library
 import com.drdisagree.teledrive.resources.home_section_storage
+import com.drdisagree.teledrive.resources.library_games
+import com.drdisagree.teledrive.resources.library_catalog_updating
+import com.drdisagree.teledrive.resources.library_catalog_ok
+import com.drdisagree.teledrive.resources.library_catalog_error
+import com.drdisagree.teledrive.resources.library_catalog_close
+import com.drdisagree.teledrive.resources.library_catalog_attention_title
+import com.drdisagree.teledrive.resources.library_why_extension
+import com.drdisagree.teledrive.resources.library_why_folder
+import com.drdisagree.teledrive.resources.library_why_repeated
+import com.drdisagree.teledrive.resources.library_why_loose_disc
+import com.drdisagree.teledrive.resources.library_why_system
+import com.drdisagree.teledrive.resources.library_why_incomplete
+import com.drdisagree.teledrive.resources.library_why_empty
+import com.drdisagree.teledrive.resources.library_why_partial
+import com.drdisagree.teledrive.resources.library_why_folder_missing
+import com.drdisagree.teledrive.resources.library_why_upload_failed
+import com.drdisagree.teledrive.resources.library_why_no_hash
+import com.drdisagree.teledrive.resources.library_why_other
+import com.drdisagree.teledrive.resources.library_catalog_attention
+import com.drdisagree.teledrive.resources.library_open_system
+import com.drdisagree.teledrive.resources.library_system_line
+import com.drdisagree.teledrive.domain.model.LibrarySummary
 import com.drdisagree.teledrive.resources.home_session_progress
 import com.drdisagree.teledrive.resources.home_status_connected
 import com.drdisagree.teledrive.resources.home_status_connecting
@@ -184,6 +210,8 @@ fun HomeScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val sections by viewModel.sections.collectAsStateWithLifecycle()
+    val library by viewModel.librarySummary.collectAsStateWithLifecycle()
+    val catalogStatus by viewModel.catalogStatus.collectAsStateWithLifecycle()
     var lastConnectionStatus by remember { mutableStateOf<ConnectionStatus?>(null) }
     val scanning by viewModel.scanning.collectAsStateWithLifecycle()
     val pendingSync by viewModel.pendingSync.collectAsStateWithLifecycle()
@@ -237,6 +265,18 @@ fun HomeScreen(
         claimFirstConnect = viewModel::claimFirstConnect
     )
     CollectSnackbarMessages(viewModel.messages, snackbarHostState)
+
+    if (LocalFicharioWindow.current) {
+        LiveLibraryOverview(
+            library = library,
+            connection = status,
+            offline = state.offline,
+            catalogStatus = catalogStatus,
+            recentFiles = state.recentFiles,
+            onOpenFolder = onOpenFolder
+        )
+        return
+    }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -452,6 +492,16 @@ fun HomeScreen(
                     }
                 }
             }
+            if (!library.isEmpty) {
+                item(key = "library") {
+                    Column(Modifier.animateItem()) {
+                        SectionHeader(stringResource(Res.string.home_section_library))
+                        Spacer(Modifier.height(8.dp))
+                        LibraryCard(library, onOpenFolder)
+                        CatalogStatusLine(catalogStatus)
+                    }
+                }
+            }
             item(key = "collections") {
                 Column(Modifier.animateItem()) {
                     CollectionLinks(
@@ -562,7 +612,7 @@ private fun PendingSyncCard(pending: PendingSync, onSyncNow: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                TextButton(onClick = onSyncNow, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = onSyncNow, shapes = AppButtonShapes) {
                     Text(stringResource(Res.string.home_sync_now))
                 }
             }
@@ -736,19 +786,19 @@ private fun BackupCard(
                             if (session.status == BackupSessionStatus.PAUSED) {
                                 Button(
                                     onClick = { onResume(session.id) },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = AppButtonShapes,
                                     colors = sessionButtonColors
                                 ) { Text(stringResource(Res.string.common_resume)) }
                             } else {
                                 Button(
                                     onClick = { onPause(session.id) },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = AppButtonShapes,
                                     colors = sessionButtonColors
                                 ) { Text(stringResource(Res.string.common_pause)) }
                             }
                             OutlinedButton(
                                 onClick = { onCancel(session.id) },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = AppButtonShapes,
                                 colors = ButtonDefaults.outlinedButtonColors(
                                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                                 ),
@@ -805,7 +855,7 @@ private fun BackupCard(
                             foldersSelected -> onScanNow
                             else -> onChooseFolders
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = AppButtonShapes,
                         enabled = !scanning,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -878,6 +928,129 @@ internal fun rememberConnectionStatus(
         ConnectionStatus(ConnectionIndicator.CONNECTED, Res.string.home_status_connected)
     } else {
         null
+    }
+}
+
+/** "List up to date", "Updating list…" or "N items need attention" (tap for the reasons). */
+@Composable
+internal fun CatalogStatusLine(
+    status: com.drdisagree.teledrive.core.library.LibraryCatalogStatus,
+    inset: androidx.compose.ui.unit.Dp = 20.dp
+) {
+    if (!status.enabled) return
+    var details by remember { mutableStateOf(false) }
+    val attention = status.warnings.size
+    val text = when {
+        status.updating -> stringResource(Res.string.library_catalog_updating)
+        attention > 0 -> pluralStringResource(Res.plurals.library_catalog_attention, attention, attention)
+        status.error != null -> stringResource(Res.string.library_catalog_error)
+        else -> stringResource(Res.string.library_catalog_ok)
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (attention > 0 || status.error != null) MaterialTheme.colorScheme.error
+        else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .padding(horizontal = inset, vertical = if (inset > 0.dp) 8.dp else 0.dp)
+            .clickable(enabled = attention > 0, role = Role.Button) { details = true }
+    )
+    if (details) {
+        val reasons = libraryReasonTexts()
+        val other = stringResource(Res.string.library_why_other)
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { details = false },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { details = false }) {
+                    Text(stringResource(Res.string.library_catalog_close))
+                }
+            },
+            title = { Text(stringResource(Res.string.library_catalog_attention_title)) },
+            text = {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.verticalScroll(rememberScrollState())
+                ) {
+                    status.warnings.take(MAX_SHOWN_WARNINGS).forEach { warning ->
+                        Column {
+                            Text(warning.subject, style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                warning.reason.split(",").joinToString("; ") { reasons[it] ?: other },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    if (status.warnings.size > MAX_SHOWN_WARNINGS) {
+                        Text("…", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        )
+    }
+}
+
+private const val MAX_SHOWN_WARNINGS = 40
+
+@Composable
+internal fun libraryReasonTexts(): Map<String, String> = mapOf(
+    "extensao_estranha" to stringResource(Res.string.library_why_extension),
+    "pasta" to stringResource(Res.string.library_why_folder),
+    "nome_repetido" to stringResource(Res.string.library_why_repeated),
+    "disco_solto" to stringResource(Res.string.library_why_loose_disc),
+    "sistema_desconhecido" to stringResource(Res.string.library_why_system),
+    "incompleto" to stringResource(Res.string.library_why_incomplete),
+    "vazio" to stringResource(Res.string.library_why_empty),
+    "jogo_incompleto" to stringResource(Res.string.library_why_partial),
+    "pasta_ausente" to stringResource(Res.string.library_why_folder_missing),
+    "envio_falhou" to stringResource(Res.string.library_why_upload_failed),
+    "sem_hash" to stringResource(Res.string.library_why_no_hash)
+)
+
+@Composable
+private fun LibraryCard(library: LibrarySummary, onOpenFolder: (String) -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ),
+        shape = MaterialTheme.shapes.extraLarge
+    ) {
+        Column(modifier = Modifier.padding(vertical = 8.dp)) {
+            library.systems.forEach { system ->
+                val count = system.games ?: system.files
+                val label = stringResource(Res.string.library_open_system, system.name)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClickLabel = label, role = Role.Button) {
+                            onOpenFolder(system.folderId)
+                        }
+                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = system.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = stringResource(
+                            Res.string.library_system_line,
+                            if (system.games != null) {
+                                pluralStringResource(Res.plurals.library_games, count, count)
+                            } else {
+                                pluralStringResource(Res.plurals.file_count, count, count)
+                            },
+                            Formatters.bytes(system.bytes)
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
     }
 }
 

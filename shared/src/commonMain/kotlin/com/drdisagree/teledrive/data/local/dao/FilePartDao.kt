@@ -24,6 +24,10 @@ interface FilePartDao {
     @Query("DELETE FROM file_parts WHERE fileId IN (:fileIds)")
     suspend fun deleteFor(fileIds: List<String>)
 
+    /** Parts of uploads that never reached the index (the app stopped mid-copy). */
+    @Query("SELECT * FROM file_parts WHERE fileId NOT IN (SELECT id FROM files)")
+    suspend fun orphans(): List<FilePartEntity>
+
     @Query("SELECT * FROM file_parts WHERE remoteUniqueId = :uniqueId LIMIT 1")
     suspend fun byRemoteUniqueId(uniqueId: String): FilePartEntity?
 }

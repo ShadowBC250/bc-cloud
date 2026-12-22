@@ -19,12 +19,17 @@ import com.drdisagree.teledrive.domain.model.FileQuerySpec
 import com.drdisagree.teledrive.domain.model.FileSortField
 import com.drdisagree.teledrive.domain.model.SortDirection
 import com.drdisagree.teledrive.domain.model.UserPreferences
+import com.drdisagree.teledrive.domain.model.ViewMode
 import com.drdisagree.teledrive.domain.repository.FileRepository
 import com.drdisagree.teledrive.domain.repository.SettingsRepository
 import com.drdisagree.teledrive.domain.repository.SyncRepository
 import com.drdisagree.teledrive.domain.repository.TransferRepository
 import com.drdisagree.teledrive.domain.repository.TrashRepository
+import com.drdisagree.teledrive.domain.usecase.FreeUpSpaceUseCase
 import com.drdisagree.teledrive.domain.usecase.MakeAvailableOfflineUseCase
+import com.drdisagree.teledrive.core.files.LocalCleanup
+import com.drdisagree.teledrive.resources.files_free_blocked
+import com.drdisagree.teledrive.resources.files_free_nothing
 import com.drdisagree.teledrive.presentation.common.ListPosition
 import com.drdisagree.teledrive.presentation.common.UiText
 import com.drdisagree.teledrive.presentation.common.toUiText
@@ -41,6 +46,7 @@ import com.drdisagree.teledrive.resources.files_import_copied
 import com.drdisagree.teledrive.resources.files_import_duplicates
 import com.drdisagree.teledrive.resources.files_import_failed
 import com.drdisagree.teledrive.resources.files_import_preparing
+import com.drdisagree.teledrive.resources.library_upload_nothing
 import com.drdisagree.teledrive.resources.files_import_restored
 import com.drdisagree.teledrive.resources.files_import_uploading
 import com.drdisagree.teledrive.resources.files_import_uploading_copied
@@ -99,6 +105,7 @@ class FilesViewModel(
     private val fileImporter: FileImporter,
     private val pendingShare: PendingShare,
     private val makeAvailableOffline: MakeAvailableOfflineUseCase,
+    private val freeUpSpace: FreeUpSpaceUseCase,
     private val clipboard: FileClipboard
 ) : ViewModel() {
 
@@ -243,6 +250,18 @@ class FilesViewModel(
         folderId?.let { fileRepository.observeFolder(it) }
             ?: MutableStateFlow<DriveFolder?>(null)
 
+    /** Names from the root down to [folderId]; empty for the root. */
+    private suspend fun folderNames(folderId: String?): List<String> {
+        val names = ArrayDeque<String>()
+        var current = folderId?.let { fileRepository.getFolder(it) }
+        var guard = 0
+        while (current != null && guard++ < MAX_BREADCRUMB_DEPTH) {
+            names.addFirst(current.name)
+            current = current.parentId?.let { fileRepository.getFolder(it) }
+        }
+        return names.toList()
+    }
+
     private suspend fun breadcrumbsFor(folder: DriveFolder?): List<FolderCrumb> {
         val trail = ArrayDeque<FolderCrumb>()
         var current = folder
@@ -320,6 +339,10 @@ class FilesViewModel(
     fun zoomIn() = applyZoom(GridZoomLevel::zoomedIn)
 
     fun zoomOut() = applyZoom(GridZoomLevel::zoomedOut)
+
+    fun toggleViewMode() = updatePrefs {
+        it.copy(viewMode = if (it.viewMode == ViewMode.GRID) ViewMode.LIST else ViewMode.GRID)
+    }
 
     private fun applyZoom(transform: (GridZoomLevel) -> GridZoomLevel) = updatePrefs { prefs ->
         val next = transform(GridZoomLevel(prefs.viewMode, prefs.gridSize))
@@ -470,6 +493,24 @@ class FilesViewModel(
         }
     }
 
+    /** "Free up space (cloud only)" for the selected files and folders. */
+    fun freeUpSelected() {
+        val ids = selection.value.toList()
+        val folderIds = folderSelection.value.toList()
+        clearSelection()
+        viewModelScope.launch {
+            when (val result = freeUpSpace(ids, folderIds)) {
+                is FreeUpSpaceUseCase.Result.Blocked ->
+                    _messages.tryEmit(UiText.Resource(Res.string.files_free_blocked, result.count))
+
+                FreeUpSpaceUseCase.Result.NothingToFree ->
+                    _messages.tryEmit(UiText.Resource(Res.string.files_free_nothing))
+
+                is FreeUpSpaceUseCase.Result.Done -> reportLocalRemoval(result.cleanup, ids)
+            }
+        }
+    }
+
     fun favoriteSelected(favorite: Boolean) {
         val ids = selection.value.toList()
         val folderIds = folderSelection.value.toList()
@@ -592,31 +633,33 @@ class FilesViewModel(
 
     private fun removeLocalCopies(ids: List<String>) {
         if (ids.isEmpty()) return
-        viewModelScope.launch {
-            when (val result = fileRepository.deleteLocalCopy(ids)) {
-                is AppResult.Success -> {
-                    val consent = result.value.consentRequest
-                    if (consent != null) {
-                        pendingLocalCopyIds = ids
-                        _deleteConsentRequests.tryEmit(consent)
-                    } else {
-                        pendingLocalCopyIds = emptyList()
-                        val kept = result.value.keptOffline
-                        _messages.tryEmit(
-                            if (kept > 0 && result.value.deletedCount == 0) {
-                                UiText.Resource(Res.string.files_kept_offline_copies, kept)
-                            } else {
-                                UiText.Resource(
-                                    Res.string.files_removed_local_copies,
-                                    result.value.deletedCount
-                                )
-                            }
-                        )
-                    }
-                }
+        viewModelScope.launch { reportLocalRemoval(fileRepository.deleteLocalCopy(ids), ids) }
+    }
 
-                is AppResult.Failure -> _messages.tryEmit(result.error.toUiText())
+    private fun reportLocalRemoval(result: AppResult<LocalCleanup>, ids: List<String>) {
+        when (result) {
+            is AppResult.Success -> {
+                val consent = result.value.consentRequest
+                if (consent != null) {
+                    pendingLocalCopyIds = ids
+                    _deleteConsentRequests.tryEmit(consent)
+                } else {
+                    pendingLocalCopyIds = emptyList()
+                    val kept = result.value.keptOffline
+                    _messages.tryEmit(
+                        if (kept > 0 && result.value.deletedCount == 0) {
+                            UiText.Resource(Res.string.files_kept_offline_copies, kept)
+                        } else {
+                            UiText.Resource(
+                                Res.string.files_removed_local_copies,
+                                result.value.deletedCount
+                            )
+                        }
+                    )
+                }
             }
+
+            is AppResult.Failure -> _messages.tryEmit(result.error.toUiText())
         }
     }
 
@@ -641,7 +684,14 @@ class FilesViewModel(
     fun importAndUpload(uris: List<String>, target: String? = folderId) {
         if (uris.isEmpty()) return
         importScope.launch {
-            val sources = uris.flatMap { uri -> fileImporter.expand(uri) }
+            val all = uris.flatMap { uri -> fileImporter.expand(uri) }
+            // into the game library, only games go: the rule the counts use
+            val keep = com.drdisagree.teledrive.presentation.library.LibraryUploadFilter.forFolder(folderNames(target))
+            val sources = if (keep == null) all else all.filter(keep)
+            if (sources.isEmpty()) {
+                _messages.tryEmit(UiText.Resource(Res.string.library_upload_nothing))
+                return@launch
+            }
             val existing = fileRepository.folderNamesIn(target)
             val clashes = sources
                 .mapNotNull { it.relativeFolder.substringBefore('/').takeIf(String::isNotEmpty) }
@@ -843,6 +893,13 @@ class FilesViewModel(
             }
         }
     }
+
+    /** The one selected file, kept fresh, for the "ficha" beside the list in the wide window. */
+    val selectedFile: StateFlow<DriveFile?> = selection
+        .map { it.singleOrNull() }
+        .distinctUntilChanged()
+        .flatMapLatest { id -> if (id == null) flowOf(null) else fileRepository.observeFile(id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun showInfo(file: DriveFile) = _infoTarget.update { file }
 

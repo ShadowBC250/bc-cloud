@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.components
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -159,7 +160,7 @@ fun FolderPickerDialog(
             FocusRingHost {
                 Button(
                     onClick = { onConfirm(currentId) },
-                    shapes = ButtonDefaults.shapes()
+                    shapes = AppButtonShapes
                 ) { Text(confirmLabel) }
             }
         },
@@ -167,7 +168,7 @@ fun FolderPickerDialog(
             FocusRingHost {
                 OutlinedButton(
                     onClick = onDismiss,
-                    shapes = ButtonDefaults.shapes()
+                    shapes = AppButtonShapes
                 ) { Text(stringResource(Res.string.common_cancel)) }
             }
         }
@@ -197,7 +198,7 @@ fun FolderPickerDialog(
                             naming = false
                         },
                         enabled = name.isNotBlank(),
-                        shapes = ButtonDefaults.shapes()
+                        shapes = AppButtonShapes
                     ) { Text(stringResource(Res.string.common_create)) }
                 }
             },
@@ -205,7 +206,7 @@ fun FolderPickerDialog(
                 FocusRingHost {
                     OutlinedButton(
                         onClick = { naming = false },
-                        shapes = ButtonDefaults.shapes()
+                        shapes = AppButtonShapes
                     ) { Text(stringResource(Res.string.common_cancel)) }
                 }
             }

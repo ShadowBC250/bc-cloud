@@ -7,6 +7,7 @@ val useCaseModule = module {
     factoryOf(::DecideBackupActionUseCase)
     factoryOf(::EvaluateExclusionsUseCase)
     factoryOf(::MakeAvailableOfflineUseCase)
+    factoryOf(::FreeUpSpaceUseCase)
     factoryOf(::TrashExpiryCalculator)
     factoryOf(::ValidateUploadUseCase)
 }

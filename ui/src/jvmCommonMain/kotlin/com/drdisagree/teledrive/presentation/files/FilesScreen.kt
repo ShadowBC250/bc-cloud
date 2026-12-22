@@ -1,5 +1,11 @@
 package com.drdisagree.teledrive.presentation.files
 
+import com.drdisagree.teledrive.presentation.home.LocalFicharioWindow
+import com.drdisagree.teledrive.presentation.shell.SelectionBridge
+import com.drdisagree.teledrive.presentation.shell.SelectionCommands
+import org.koin.compose.koinInject
+import androidx.compose.runtime.DisposableEffect
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -31,6 +37,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.CleaningServices
@@ -43,6 +50,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.DriveFolderUpload
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.OfflinePin
@@ -83,6 +91,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -127,7 +136,9 @@ import com.drdisagree.teledrive.presentation.components.CollectionShortcuts
 import com.drdisagree.teledrive.presentation.components.ConfirmDialog
 import com.drdisagree.teledrive.presentation.components.EmptyState
 import com.drdisagree.teledrive.presentation.components.FastScroller
+import com.drdisagree.teledrive.presentation.components.DetailsHeader
 import com.drdisagree.teledrive.presentation.components.FastScrollerGutter
+import com.drdisagree.teledrive.presentation.components.LocalCompactLayout
 import com.drdisagree.teledrive.presentation.components.FileGridItem
 import com.drdisagree.teledrive.presentation.components.FileInfoSheet
 import com.drdisagree.teledrive.presentation.components.FileListItem
@@ -211,7 +222,12 @@ import com.drdisagree.teledrive.resources.files_folder_keep_both
 import com.drdisagree.teledrive.resources.files_folder_merge
 import com.drdisagree.teledrive.resources.files_folders_exist_message
 import com.drdisagree.teledrive.resources.files_folders_exist_title
+import com.drdisagree.teledrive.resources.files_free_cloud_only
+import com.drdisagree.teledrive.resources.files_free_confirm
+import com.drdisagree.teledrive.resources.files_free_message
+import com.drdisagree.teledrive.resources.files_free_title
 import com.drdisagree.teledrive.resources.files_hide
+import com.drdisagree.teledrive.resources.files_keep_on_computer
 import com.drdisagree.teledrive.resources.files_move
 import com.drdisagree.teledrive.resources.files_move_here
 import com.drdisagree.teledrive.resources.files_move_to
@@ -225,6 +241,8 @@ import com.drdisagree.teledrive.resources.files_share_destination_confirm
 import com.drdisagree.teledrive.resources.files_share_destination_title
 import com.drdisagree.teledrive.resources.files_show_in_file_manager
 import com.drdisagree.teledrive.resources.files_sort
+import com.drdisagree.teledrive.resources.files_view_grid
+import com.drdisagree.teledrive.resources.files_view_list
 import com.drdisagree.teledrive.resources.info_details
 import com.drdisagree.teledrive.resources.nav_files
 import com.drdisagree.teledrive.resources.note_edit_action
@@ -248,6 +266,9 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun FilesScreen(
     focusFileId: String? = null,
+    pickUploadOnOpen: Boolean = false,
+    pickFolderOnOpen: Boolean = false,
+    uploadPathOnOpen: String? = null,
     onOpenFolder: (String) -> Unit,
     onOpenCrumb: (String?) -> Unit,
     onOpenFile: (String, PreviewSequence) -> Unit,
@@ -267,6 +288,23 @@ fun FilesScreen(
 
     var showCreateFolder by remember { mutableStateOf(false) }
     var confirmDeleteLocal by remember { mutableStateOf(false) }
+    var confirmFreeUp by remember { mutableStateOf(false) }
+    if (LocalFicharioWindow.current) {
+        val bridge = koinInject<SelectionBridge>()
+        val owner = remember { Any() }
+        val commands = if (state.selectionMode) {
+            SelectionCommands(
+                count = state.selectionCount,
+                canKeep = !state.allSelectedAvailableOffline,
+                keep = { viewModel.setSelectedAvailableOffline(true) },
+                free = { confirmFreeUp = true }
+            )
+        } else {
+            null
+        }
+        LaunchedEffect(commands?.count, commands?.canKeep) { bridge.publish(owner, commands) }
+        DisposableEffect(owner) { onDispose { bridge.withdraw(owner) } }
+    }
     var showSortMenu by remember { mutableStateOf(false) }
     var showAddMenu by remember { mutableStateOf(false) }
     var showMovePicker by remember { mutableStateOf(false) }
@@ -279,10 +317,31 @@ fun FilesScreen(
             if (references.isNotEmpty()) viewModel.importAndUpload(references)
         }
     }
+    var uploadPickHandled by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(pickUploadOnOpen) {
+        if (pickUploadOnOpen && !uploadPickHandled) {
+            uploadPickHandled = true
+            onPickUploads()
+        }
+    }
     val folderUploadPicker = LocalFolderPicker.current
     val onPickUploadFolder = {
         folderUploadPicker.pick { result ->
             if (result is PickResult.Picked) viewModel.importAndUpload(listOf(result.path))
+        }
+    }
+    var uploadPathHandled by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(uploadPathOnOpen) {
+        if (uploadPathOnOpen != null && !uploadPathHandled) {
+            uploadPathHandled = true
+            viewModel.importAndUpload(listOf(uploadPathOnOpen))
+        }
+    }
+    var folderPickHandled by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(pickFolderOnOpen) {
+        if (pickFolderOnOpen && !folderPickHandled) {
+            folderPickHandled = true
+            onPickUploadFolder()
         }
     }
 
@@ -303,6 +362,8 @@ fun FilesScreen(
     AppBackHandler(enabled = state.selectionMode) { viewModel.clearSelection() }
     val clickSelected by viewModel.clickSelection.collectAsStateWithLifecycle()
     val plainClick = LocalPlatformCapabilities.current.usesPointerSelection && clickSelected
+    val showDetails = LocalPlatformCapabilities.current.usesPointerSelection &&
+            state.viewMode == ViewMode.LIST
 
     val selectionActions = if (state.selectionMode) {
         val fileRevealer = LocalFileRevealer.current
@@ -313,7 +374,22 @@ fun FilesScreen(
                 state.folderSelection.isEmpty()
         val filesOnly = !state.folderInSelection
 
+        val desktopMenu = LocalPlatformCapabilities.current.usesPointerSelection
         val organize = buildList {
+            if (!desktopMenu) {
+                add(
+                    MenuAction(
+                        label = stringResource(
+                            if (state.allSelectedAvailableOffline) {
+                                Res.string.common_remove_from_offline
+                            } else {
+                                Res.string.common_make_available_offline
+                            }
+                        ),
+                        icon = Icons.Filled.OfflinePin
+                    ) { viewModel.setSelectedAvailableOffline(!state.allSelectedAvailableOffline) }
+                )
+            }
             add(
                 MenuAction(
                     label = stringResource(
@@ -329,18 +405,6 @@ fun FilesScreen(
                         Icons.Filled.StarOutline
                     }
                 ) { viewModel.favoriteSelected(!state.allSelectedFavorite) }
-            )
-            add(
-                MenuAction(
-                    label = stringResource(
-                        if (state.allSelectedAvailableOffline) {
-                            Res.string.common_remove_from_offline
-                        } else {
-                            Res.string.common_make_available_offline
-                        }
-                    ),
-                    icon = Icons.Filled.OfflinePin
-                ) { viewModel.setSelectedAvailableOffline(!state.allSelectedAvailableOffline) }
             )
             add(
                 MenuAction(
@@ -373,7 +437,7 @@ fun FilesScreen(
                     ) { viewModel.uploadSelected() }
                 )
             }
-            if (filesOnly && state.capabilities.canFreeUpSpace) {
+            if (!desktopMenu && filesOnly && state.capabilities.canFreeUpSpace) {
                 add(
                     MenuAction(
                         label = stringResource(Res.string.common_free_space),
@@ -392,6 +456,22 @@ fun FilesScreen(
         }
 
         val actions = buildList {
+            if (desktopMenu && !state.allSelectedAvailableOffline) {
+                add(
+                    MenuAction(
+                        label = stringResource(Res.string.files_keep_on_computer),
+                        icon = Icons.Filled.OfflinePin
+                    ) { viewModel.setSelectedAvailableOffline(true) }
+                )
+            }
+            if (desktopMenu) {
+                add(
+                    MenuAction(
+                        label = stringResource(Res.string.files_free_cloud_only),
+                        icon = Icons.Filled.CleaningServices
+                    ) { confirmFreeUp = true }
+                )
+            }
             if (filesOnly) {
                 add(
                     MenuAction(
@@ -484,6 +564,15 @@ fun FilesScreen(
 
     val gridState = rememberLazyGridState()
     gridState.rememberPosition(viewModel.listPosition, state.folders.size + files.itemCount)
+    // A new sort order starts from the top, not from wherever the old order was scrolled to.
+    var shownSort by remember { mutableStateOf(state.sortField to state.sortDirection) }
+    LaunchedEffect(state.sortField, state.sortDirection) {
+        val current = state.sortField to state.sortDirection
+        if (current != shownSort) {
+            shownSort = current
+            gridState.scrollToItem(0)
+        }
+    }
     var fabVisible by remember { mutableStateOf(true) }
     val listScrolls by remember {
         derivedStateOf { gridState.canScrollForward || gridState.canScrollBackward }
@@ -653,6 +742,19 @@ fun FilesScreen(
                                         contentDescription = stringResource(Res.string.files_new_folder)
                                     )
                                 }
+                                if (LocalPlatformCapabilities.current.usesPointerSelection) {
+                                    val grid = state.viewMode == ViewMode.GRID
+                                    IconButton(onClick = viewModel::toggleViewMode) {
+                                        Icon(
+                                            if (grid) Icons.AutoMirrored.Filled.ViewList
+                                            else Icons.Filled.GridView,
+                                            contentDescription = stringResource(
+                                                if (grid) Res.string.files_view_list
+                                                else Res.string.files_view_grid
+                                            )
+                                        )
+                                    }
+                                }
                                 IconButton(onClick = { showSortMenu = true }) {
                                     Icon(
                                         Icons.AutoMirrored.Filled.Sort,
@@ -758,6 +860,17 @@ fun FilesScreen(
                     if (state.breadcrumbs.size > 1) {
                         Breadcrumbs(crumbs = state.breadcrumbs, onOpen = onOpenCrumb)
                     }
+                    if (showDetails && !isLoading && !isEmpty) {
+                        val compactRows = LocalCompactLayout.current
+                        DetailsHeader(
+                            sortField = state.sortField,
+                            direction = state.sortDirection,
+                            leading = 12.dp + 12.dp + (if (compactRows) 38.dp else 48.dp) +
+                                    (if (compactRows) 10.dp else 14.dp),
+                            trailing = (FastScrollerGutter - 8.dp) + 12.dp + 12.dp,
+                            onSort = viewModel::setSort
+                        )
+                    }
                     RefreshableContent(
                         isRefreshing = refreshing,
                         onRefresh = viewModel::refresh,
@@ -854,7 +967,7 @@ fun FilesScreen(
                 FocusRingHost {
                     Button(
                         onClick = viewModel::mergeIntoExistingFolders,
-                        shapes = ButtonDefaults.shapes()
+                        shapes = AppButtonShapes
                     ) { Text(stringResource(Res.string.files_folder_merge)) }
                 }
             },
@@ -863,11 +976,11 @@ fun FilesScreen(
                     Row {
                         TextButton(
                             onClick = viewModel::cancelFolderImport,
-                            shapes = ButtonDefaults.shapes()
+                            shapes = AppButtonShapes
                         ) { Text(stringResource(Res.string.common_cancel)) }
                         TextButton(
                             onClick = viewModel::keepBothFolders,
-                            shapes = ButtonDefaults.shapes()
+                            shapes = AppButtonShapes
                         ) { Text(stringResource(Res.string.files_folder_keep_both)) }
                     }
                 }
@@ -906,7 +1019,7 @@ fun FilesScreen(
                 FocusRingHost {
                     Button(
                         onClick = viewModel::replaceExistingFiles,
-                        shapes = ButtonDefaults.shapes()
+                        shapes = AppButtonShapes
                     ) { Text(stringResource(Res.string.files_file_replace)) }
                 }
             },
@@ -915,11 +1028,11 @@ fun FilesScreen(
                     Row {
                         TextButton(
                             onClick = viewModel::cancelFileImport,
-                            shapes = ButtonDefaults.shapes()
+                            shapes = AppButtonShapes
                         ) { Text(stringResource(Res.string.common_cancel)) }
                         TextButton(
                             onClick = viewModel::keepBothFiles,
-                            shapes = ButtonDefaults.shapes()
+                            shapes = AppButtonShapes
                         ) { Text(stringResource(Res.string.files_file_keep_both)) }
                     }
                 }
@@ -987,6 +1100,18 @@ fun FilesScreen(
                 viewModel.trashSelected()
             },
             onDismiss = { confirmTrash = false }
+        )
+    }
+    if (confirmFreeUp) {
+        ConfirmDialog(
+            title = stringResource(Res.string.files_free_title),
+            message = stringResource(Res.string.files_free_message),
+            confirmLabel = stringResource(Res.string.files_free_confirm),
+            onConfirm = {
+                confirmFreeUp = false
+                viewModel.freeUpSelected()
+            },
+            onDismiss = { confirmFreeUp = false }
         )
     }
     if (confirmDeleteLocal) {
@@ -1323,6 +1448,7 @@ private fun FilesContent(
                 } else {
                     FolderRow(
                         folder = folder,
+                        details = pointer,
                         selected = folderSelected,
                         checked = folderSelected && ticks,
                         onClick = {
@@ -1383,6 +1509,7 @@ private fun FilesContent(
                 } else {
                     FileListItem(
                         file = file,
+                        details = pointer,
                         selected = selected,
                         checked = selected && ticks,
                         selectionMode = state.selectionMode,

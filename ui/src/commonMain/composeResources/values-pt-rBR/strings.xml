@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TeleDrive</string>
+    <string name="app_name">BC Cloud</string>
     <string name="app_backed_up">Salvo em backup</string>
     <string name="app_drive_recreated">Seu drive foi excluído no Telegram, portanto um novo vazio foi criado</string>
     <string name="app_no_results">Nenhum resultado</string>
@@ -9,6 +9,54 @@
     <string name="app_search_drive">Pesquisar no drive</string>
     <string name="app_search_files">Pesquisar arquivos</string>
     <string name="app_search_name_filter_type">Pesquise por nome ou filtre por tipo e status do backup.</string>
+    <string name="home_section_library">Biblioteca de jogos</string>
+    <plurals name="library_games">
+        <item quantity="one">%1$d jogo</item>
+        <item quantity="other">%1$d jogos</item>
+    </plurals>
+    <string name="library_catalog_ok">Lista atualizada</string>
+    <string name="library_catalog_updating">Atualizando lista…</string>
+    <string name="library_catalog_error">A lista ainda não pôde ser atualizada</string>
+    <plurals name="library_catalog_attention">
+        <item quantity="one">%1$d item precisa de atenção</item>
+        <item quantity="other">%1$d itens precisam de atenção</item>
+    </plurals>
+    <string name="library_catalog_attention_title">Itens que precisam de atenção</string>
+    <string name="library_catalog_close">Fechar</string>
+    <string name="library_why_extension">Tipo de arquivo estranho: não entrou na lista</string>
+    <string name="library_why_folder">Pasta que não é de jogo (.ps3dir): não entrou na lista</string>
+    <string name="library_why_repeated">Outro jogo deste sistema tem o mesmo nome</string>
+    <string name="library_why_loose_disc">.bin solto num sistema de disco: copie também o .cue</string>
+    <string name="library_why_system">Pasta de sistema desconhecida</string>
+    <string name="library_why_incomplete">Faltam arquivos citados pelo jogo</string>
+    <string name="library_why_empty">Arquivo vazio</string>
+    <string name="library_why_partial">Parte dos arquivos deste jogo sumiu da nuvem; ele foi mantido na lista</string>
+    <string name="library_why_folder_missing">A pasta do sistema sumiu; os jogos dela foram mantidos na lista</string>
+    <string name="library_why_upload_failed">O envio falhou</string>
+    <string name="library_why_no_hash">Não consegui ler o arquivo para conferir</string>
+    <string name="library_why_other">Precisa de uma olhada</string>
+    <string name="settings_auto_catalog_title">Lista automática de jogos</string>
+    <string name="settings_auto_catalog_summary">Jogos copiados para Biblioteca/roms entram sozinhos no catalogo.json, depois de terminarem de subir. Só este computador grava a lista.</string>
+    <string name="library_system_line">%1$s · %2$s</string>
+    <string name="library_open_system">Abrir %1$s</string>
+    <string name="files_keep_on_computer">Manter neste computador</string>
+    <string name="files_free_cloud_only">Liberar espaço (só na nuvem)</string>
+    <string name="files_free_title">Liberar espaço?</string>
+    <string name="files_free_message">As cópias feitas pelo app saem deste computador. Arquivos seus, enviados de onde estão, ficam onde estão e não liberam espaço. Nada é apagado da nuvem.</string>
+    <string name="files_free_confirm">Liberar</string>
+    <string name="files_free_blocked">%1$d arquivo(s) ainda estão sendo enviados. Espere o envio terminar.</string>
+    <string name="files_free_nothing">Nada a liberar: estes arquivos já estão só na nuvem.</string>
+    <string name="files_col_name">Nome</string>
+    <string name="files_col_size">Tamanho</string>
+    <string name="files_col_date">Modificado</string>
+    <string name="files_col_status">Situação</string>
+    <string name="situation_cloud_only">Só na nuvem</string>
+    <string name="situation_on_computer">Neste computador</string>
+    <string name="situation_kept">Mantido neste computador</string>
+    <string name="situation_downloading">Baixando</string>
+    <string name="situation_uploading">Enviando</string>
+    <string name="situation_upload_failed">Falha no envio</string>
+    <string name="situation_only_here">Só neste computador</string>
     <plurals name="file_count">
         <item quantity="one">%1$d arquivo</item>
         <item quantity="other">%1$d arquivos</item>
@@ -144,8 +192,8 @@
 
     <!-- App lock -->
     <string name="lock_no_screen_lock">O bloqueio de tela não está disponível neste dispositivo. Desbloqueando.</string>
-    <string name="lock_prompt_title">Desbloquear o TeleDrive</string>
-    <string name="lock_screen_title">O TeleDrive está bloqueado</string>
+    <string name="lock_prompt_title">Desbloquear o BC Cloud</string>
+    <string name="lock_screen_title">O BC Cloud está bloqueado</string>
     <string name="lock_too_many_attempts">Muitas tentativas. Tente novamente mais tarde.</string>
     <string name="lock_unlock">Desbloquear</string>
     <string name="session_broken_action">Entrar novamente</string>
@@ -174,7 +222,7 @@
     <string name="onboarding_api_id">ID da API</string>
     <string name="onboarding_api_id_number">O ID da API deve ser um número</string>
     <string name="onboarding_choose_api_dev_tools">Escolha &quot;API development tools&quot; e crie um app. Qualquer nome serve.</string>
-    <string name="onboarding_copy_api_keys">Copie o api_id e o api_hash no TeleDrive.</string>
+    <string name="onboarding_copy_api_keys">Copie o api_id e o api_hash no BC Cloud.</string>
     <string name="onboarding_get_api_keys">Obtenha suas chaves de API</string>
     <string name="onboarding_my_telegram_org">my.telegram.org</string>
     <string name="onboarding_one_time_setup_keys">Configuração única. Suas chaves permanecem neste dispositivo, criptografadas.</string>
@@ -238,7 +286,7 @@
     <string name="onboarding_allow_media">Permitir acesso a mídia</string>
     <string name="onboarding_files_access_covers_documents">O acesso a todos os arquivos abrange documentos, downloads e pastas do cartão SD. Sem ele, essas pastas não poderão ser salvas em backup.</string>
     <string name="onboarding_storage_access">Acesso ao armazenamento</string>
-    <string name="onboarding_teledrive_needs_media_files">O TeleDrive precisa de acesso às suas mídias e arquivos para fazer o backup e de notificações para exibir o progresso das transferências.</string>
+    <string name="onboarding_teledrive_needs_media_files">O BC Cloud precisa de acesso às suas mídias e arquivos para fazer o backup e de notificações para exibir o progresso das transferências.</string>
 
     <!-- Onboarding: drive setup -->
     <string name="onboarding_channel_files_in_channel">%1$d arquivos neste canal</string>
@@ -362,6 +410,8 @@
     <string name="files_share_needs_local">Baixe estes arquivos antes de compartilhá-los</string>
     <string name="files_show_in_file_manager">Mostrar no gerenciador de arquivos</string>
     <string name="files_sort">Ordenar</string>
+    <string name="files_view_list">Ver em lista</string>
+    <string name="files_view_grid">Ver em grade</string>
     <string name="files_sort_ascending">Crescente</string>
     <string name="files_sort_backup_status">Status do backup</string>
     <string name="files_sort_date_added">Data de adição</string>
@@ -588,7 +638,7 @@
 
     <!-- Drives and channels -->
     <string name="channels_channel_container">contêiner-canal</string>
-    <string name="channels_create_one_teledrive_store">Crie um e o TeleDrive armazenará seus arquivos nesse canal privado.</string>
+    <string name="channels_create_one_teledrive_store">Crie um e o BC Cloud armazenará seus arquivos nesse canal privado.</string>
     <string name="channels_creates_private_channel_account">Cria um canal privado na sua conta. O nome ajuda a distinguir seus drives.</string>
     <string name="channels_creating_drive">Criando drive</string>
     <string name="channels_delete_confirm_hint">Digite %1$s para confirmar</string>
@@ -850,9 +900,9 @@
     <!-- Permissions -->
     <string name="permission_all_files_rationale">Necessário para fazer backup de documentos, downloads e pastas do cartão SD</string>
     <string name="permission_all_files_title">Acesso a todos os arquivos</string>
-    <string name="permission_battery_rationale">Mantém envios e sincronização ativos depois que você fecha o TeleDrive</string>
+    <string name="permission_battery_rationale">Mantém envios e sincronização ativos depois que você fecha o BC Cloud</string>
     <string name="permission_battery_title">Uso de bateria sem restrições</string>
-    <string name="permission_missing_message">O TeleDrive não pode ler %1$s sem permissão.</string>
+    <string name="permission_missing_message">O BC Cloud não pode ler %1$s sem permissão.</string>
     <string name="permission_not_allowed">Não permitido \u00b7 %1$s</string>
     <string name="permission_notifications_rationale">Exibe o progresso de transferências e backups</string>
     <string name="permission_notifications_title">Notificações</string>
@@ -875,6 +925,8 @@
     <string name="picker_use_saf">Usar seletor SAF do sistema</string>
 
     <!-- About -->
+    <string name="about_based_on">Baseado no TeleDrive, de Mahmudul Hasan Khan (DrDisagree), modificado. Licenciado sob a Apache License 2.0.</string>
+    <string name="about_original_project">Projeto original</string>
     <string name="about_auto_check">Verificar automaticamente</string>
     <string name="about_auto_check_summary">Verifica se há uma nova versão uma vez por dia</string>
     <string name="about_check_updates">Verificar se há atualizações</string>
@@ -1002,4 +1054,202 @@
     <string name="channels_remove_picture">Remover imagem</string>
     <string name="channels_updating_picture">Atualizando imagem…</string>
     <string name="error_image_unreadable">Não foi possível ler essa imagem</string>
+    <string name="shell_send_games">Enviar jogos</string>
+    <string name="shell_open_drive">Abrir %1$s</string>
+    <string name="shell_search">Procurar</string>
+    <string name="shell_all_library">Toda a biblioteca</string>
+    <string name="shell_library_empty">Nenhum sistema na nuvem ainda</string>
+    <string name="shell_maker_arcade">Fliperama</string>
+    <string name="shell_maker_other">Outros</string>
+    <string name="shell_open_transfers">Ver envios</string>
+    <string name="shell_progress">%1$s de %2$s, %3$s</string>
+    <string name="shell_eta">Termina em %1$s</string>
+    <string name="overview_col_system">Sistema</string>
+    <string name="overview_col_games">Jogos</string>
+    <string name="overview_col_files">Arquivos</string>
+    <string name="overview_col_space">Espaço</string>
+    <string name="overview_today">Hoje</string>
+    <string name="overview_connection">Conexão</string>
+    <string name="overview_catalog">Lista de jogos</string>
+    <string name="overview_empty">Nenhum sistema na nuvem ainda. Copie jogos para Biblioteca/roms/&lt;sistema&gt; na unidade ou use Enviar jogos.</string>
+    <string name="overview_share">%1$s ocupa %2$s do espaço.</string>
+    <plurals name="overview_title">
+        <item quantity="one">%1$s jogo na nuvem, %2$s</item>
+        <item quantity="other">%1$s jogos na nuvem, %2$s</item>
+    </plurals>
+    <string name="ficha_empty">Escolha um arquivo na lista para ver a ficha.</string>
+    <string name="ficha_language">Idioma</string>
+    <string name="ficha_portuguese">Português (PT-BR)</string>
+    <string name="ficha_other_language">Original</string>
+    <string name="ficha_size">Tamanho</string>
+    <string name="ficha_sent">Adicionado</string>
+    <string name="ficha_file">Tipo</string>
+    <string name="ficha_where">Onde está</string>
+    <string name="ficha_cloud">Na nuvem</string>
+    <string name="ficha_sending">Ainda não está na nuvem</string>
+    <string name="ficha_this_pc">Neste computador</string>
+    <string name="ficha_not_here">Só na nuvem</string>
+    <string name="shell_keep">Manter no PC</string>
+    <string name="shell_close_transfers">Fechar envios</string>
+    <string name="shell_attention">Precisam de atenção</string>
+    <string name="shell_outside_cloud">Fora da nuvem</string>
+    <string name="shell_portuguese">Em português</string>
+    <string name="shell_on_pc">Neste computador</string>
+    <string name="overview_col_pt">PT-BR</string>
+    <string name="list_outside_hint">Arquivos da biblioteca que ainda não foram enviados. A BC-250 só vê o que está na nuvem.</string>
+    <string name="list_portuguese_hint">Arquivos com PT-BR ou BR no nome, ou dentro de uma pasta PT-BR.</string>
+    <string name="list_attention_hint">O que a lista de jogos não conseguiu incluir, e por quê.</string>
+    <string name="list_col_file">Arquivo</string>
+    <string name="list_col_reason">Motivo</string>
+    <string name="list_col_state">Situação</string>
+    <string name="list_state_cloud">Na nuvem</string>
+    <string name="list_state_waiting">Esperando envio</string>
+    <string name="list_empty">Nada aqui.</string>
+    <string name="bc_no_list">Ainda sem lista de jogos</string>
+    <string name="bc_updating">Sincronizando a lista</string>
+    <string name="bc_ok">Lista em dia</string>
+    <string name="bc_sent_at">Última lista gravada: %1$s</string>
+    <string name="bc_note">A BC-250 lê esta lista na nuvem.</string>
+    <string name="speed_title">Velocidade na última hora</string>
+    <string name="speed_idle">Nada sendo enviado agora.</string>
+    <string name="speed_now">Agora: %1$s</string>
+    <plurals name="shell_selected">
+        <item quantity="one">%1$s selecionado</item>
+        <item quantity="other">%1$s selecionados</item>
+    </plurals>
+    <plurals name="bc_waiting">
+        <item quantity="one">%1$s arquivo ainda fora da lista</item>
+        <item quantity="other">%1$s arquivos ainda fora da lista</item>
+    </plurals>
+    <plurals name="bc_games">
+        <item quantity="one">A lista tem %1$s jogo</item>
+        <item quantity="other">A lista tem %1$s jogos</item>
+    </plurals>
+    <string name="overview_col_on_pc">No PC</string>
+    <string name="overview_col_last">Último envio</string>
+    <string name="overview_games_share">%1$s e %2$s têm %3$s dos jogos.</string>
+    <string name="overview_more_title">Outros sistemas</string>
+    <string name="overview_more_hint">Escolha no PC a pasta de um sistema para enviar. Nada é enviado antes da escolha.</string>
+    <string name="overview_choose_to_send">Escolher o que enviar</string>
+    <string name="day_today">hoje, %1$s</string>
+    <string name="day_yesterday">ontem, %1$s</string>
+    <string name="week_title">Jogos enviados na semana</string>
+    <string name="games_empty_title">%1$s está vazio</string>
+    <string name="games_empty_hint">Copie os jogos para a pasta %1$s na T: ou use Enviar jogos.</string>
+    <string name="games_filter_all">Todos</string>
+    <string name="games_filter_sending">Enviando</string>
+    <string name="games_filter_attention">Precisam de atenção</string>
+    <string name="games_col_name">Nome</string>
+    <string name="games_col_date">Data</string>
+    <string name="state_cloud_only">Só na nuvem</string>
+    <string name="state_on_pc">Neste computador</string>
+    <string name="state_sending">Enviando</string>
+    <string name="state_waiting">Esperando envio</string>
+    <string name="state_attention">Precisa de atenção</string>
+    <string name="menu_reveal">Mostrar na %1$s</string>
+    <string name="menu_keep">Manter neste computador</string>
+    <string name="menu_free">Liberar espaço (só na nuvem)</string>
+    <string name="menu_details">Detalhes</string>
+    <string name="menu_trash">Mover para a Lixeira</string>
+    <string name="free_title">Liberar espaço?</string>
+    <string name="free_message">A cópia de %1$s sai deste computador. Nada é apagado da nuvem e você pode baixar de novo.</string>
+    <string name="free_place">Lugar</string>
+    <string name="free_now">Agora</string>
+    <string name="free_after">Depois</string>
+    <string name="free_cloud">Nuvem</string>
+    <string name="free_has">Tem</string>
+    <string name="free_in_list">Na lista</string>
+    <string name="free_not_in_list">Fora da lista</string>
+    <string name="free_this_pc">Este computador</string>
+    <string name="free_free">Livre</string>
+    <string name="ficha_in_list">Na lista da BC-250</string>
+    <string name="ficha_not_in_list">Ainda fora da lista da BC-250</string>
+    <string name="offline_title">Sem conexão</string>
+    <string name="offline_since">Os envios pararam às %1$s. Nada foi perdido: eles continuam de onde pararam quando a internet voltar.</string>
+    <string name="offline_retry">Tentar agora</string>
+    <string name="panel_title">Envios</string>
+    <string name="panel_pause_all">Pausar tudo</string>
+    <string name="panel_resume_all">Continuar tudo</string>
+    <string name="panel_collapse">Recolher</string>
+    <string name="bc_listed">%1$s de %2$s arquivos já estão na lista</string>
+    <string name="attention_open_system">Abrir sistema</string>
+    <plurals name="overview_sending">
+        <item quantity="one">Enviando %1$s</item>
+        <item quantity="other">Enviando %1$s</item>
+    </plurals>
+    <plurals name="attention_see_all">
+        <item quantity="one">Ver o aviso</item>
+        <item quantity="other">Ver todos os %1$s</item>
+    </plurals>
+    <plurals name="games_subtitle">
+        <item quantity="one">%1$s jogo, %2$s</item>
+        <item quantity="other">%1$s jogos, %2$s</item>
+    </plurals>
+    <plurals name="free_message_many">
+        <item quantity="one">A cópia de %1$s jogo sai deste computador. Nada é apagado da nuvem.</item>
+        <item quantity="other">As cópias de %1$s jogos saem deste computador. Nada é apagado da nuvem.</item>
+    </plurals>
+    <string name="tp_col_game">Jogo</string>
+    <string name="tp_col_type">Tipo</string>
+    <string name="tp_col_progress">Progresso</string>
+    <string name="tp_col_speed">Velocidade</string>
+    <string name="tp_col_left">Falta</string>
+    <string name="tp_queue">Na fila, %1$sº lugar</string>
+    <string name="tp_failed">Parou no meio</string>
+    <string name="tp_paused">Pausado</string>
+    <string name="tp_done_at">Enviado %1$s</string>
+    <string name="tp_download">Download</string>
+    <string name="tp_empty">Nenhum envio agora.</string>
+    <string name="tp_pause">Pausar</string>
+    <string name="tp_resume">Continuar</string>
+    <string name="tp_cancel">Cancelar</string>
+    <string name="tp_retry">Enviar de novo</string>
+    <string name="list_cloud_only_hint">Jogos que estão na nuvem e não ocupam espaço neste computador.</string>
+    <string name="list_on_pc_hint">Jogos com cópia neste computador. Liberar espaço tira só a cópia daqui.</string>
+    <string name="attention_locate">Localizar arquivo</string>
+    <string name="attention_formats">Ver formatos aceitos</string>
+    <string name="formats_title">Formatos aceitos: %1$s</string>
+    <string name="formats_intro">A lista de jogos aceita arquivos com estas extensões:</string>
+    <string name="formats_unknown">A pasta %1$s não tem o nome de um sistema conhecido. Use o nome de pasta do ES-DE (por exemplo nes, snes, psx).</string>
+    <string name="collection_not_set">Escolha a pasta onde fica sua coleção neste PC para ver o que ainda não está na nuvem.</string>
+    <string name="collection_choose">Pasta da coleção</string>
+    <string name="collection_change">Trocar pasta</string>
+    <string name="collection_recount">Contar de novo</string>
+    <string name="collection_counting">Contando a coleção… %1$s sistemas até agora.</string>
+    <string name="collection_unreadable">Não foi possível ler %1$s.</string>
+    <string name="collection_none_missing">Todos os sistemas da coleção já estão na nuvem.</string>
+    <string name="collection_missing_size">%1$s jogos, %2$s</string>
+    <string name="collection_send">Enviar</string>
+    <string name="collection_send_hint">Sistemas da sua coleção que ainda não estão na nuvem. Nada é enviado até você apertar Enviar.</string>
+    <string name="collection_other_folder">Outra pasta…</string>
+    <string name="bc_new_appear">Os novos aparecem na BC-250 quando a lista terminar.</string>
+    <plurals name="tp_more">
+        <item quantity="one">E mais %1$s na fila.</item>
+        <item quantity="other">E mais %1$s na fila.</item>
+    </plurals>
+    <plurals name="collection_missing">
+        <item quantity="one">Mais %1$s sistema ainda fora da nuvem</item>
+        <item quantity="other">Mais %1$s sistemas ainda fora da nuvem</item>
+    </plurals>
+    <string name="free_unlink_title">Deixar de contar como cópia?</string>
+    <string name="free_unlink_confirm">Deixar de contar</string>
+    <string name="free_still_used">%1$s continuam ocupados</string>
+    <string name="library_upload_nothing">Nada a enviar: a biblioteca de jogos só recebe jogos do sistema certo (texto, imagens e saves ficam de fora).</string>
+    <string name="overview_files_cell">%1$s arq.</string>
+    <string name="collection_no_systems">Nenhuma pasta em %1$s tem o nome de um sistema (por exemplo nes, snes, psx).</string>
+    <plurals name="free_originals">
+        <item quantity="one">%1$s arquivo é o seu original, fora das pastas do BC Cloud: ele fica onde está e só deixa de contar como cópia neste computador. Isso não libera espaço.</item>
+        <item quantity="other">%1$s arquivos são os seus originais, fora das pastas do BC Cloud: eles ficam onde estão e só deixam de contar como cópia neste computador. Isso não libera espaço.</item>
+    </plurals>
+    <plurals name="overview_files_outside_list">
+        <item quantity="one">Mais %1$s arquivo em sistemas que a lista de jogos ainda não tem.</item>
+        <item quantity="other">Mais %1$s arquivos em sistemas que a lista de jogos ainda não tem.</item>
+    </plurals>
+    <plurals name="games_subtitle_files">
+        <item quantity="one">%1$s arquivo, %2$s</item>
+        <item quantity="other">%1$s arquivos, %2$s</item>
+    </plurals>
+    <string name="settings_share_debug_log">Compartilhar registro</string>
+    <string name="settings_share_debug_log_subtitle">Envie o registro de depuração para anexar a um relato de erro</string>
+    <string name="settings_debug_log_empty">Nada registrado ainda. Reproduza o problema e depois compartilhe o registro.</string>
 </resources>

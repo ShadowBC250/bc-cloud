@@ -48,6 +48,13 @@ import com.drdisagree.teledrive.desktop.tray.TrayHint
 import com.drdisagree.teledrive.desktop.ui.FullscreenController
 import com.drdisagree.teledrive.desktop.ui.LocalFullscreenController
 import com.drdisagree.teledrive.desktop.ui.ProvideDesktopPlatformActions
+import com.drdisagree.teledrive.desktop.vdrive.DriveLibraryCloud
+import com.drdisagree.teledrive.desktop.vdrive.DriveShortcut
+import com.drdisagree.teledrive.desktop.vdrive.VirtualDriveManager
+import com.drdisagree.teledrive.presentation.platform.LocalLibraryDrive
+import com.drdisagree.teledrive.core.library.LibraryAutoCatalogService
+import com.drdisagree.teledrive.core.library.LibretroCovers
+import java.io.File
 import com.drdisagree.teledrive.desktop.window.WindowsTitleBar
 import com.drdisagree.teledrive.domain.model.AppTheme
 import com.drdisagree.teledrive.domain.model.BackupTrigger
@@ -62,6 +69,10 @@ import com.drdisagree.teledrive.resources.Res as SharedRes
 import com.drdisagree.teledrive.resources.app_name
 import java.awt.Dimension
 import javax.swing.JOptionPane
+import com.drdisagree.teledrive.core.telegram.TelegramAuthState
+import com.drdisagree.teledrive.domain.repository.ChannelRepository
+import com.drdisagree.teledrive.domain.repository.SyncRepository
+import com.drdisagree.teledrive.domain.repository.TelegramAuthRepository
 import kotlin.system.exitProcess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -80,6 +91,8 @@ import org.koin.core.context.startKoin
 import org.koin.java.KoinJavaComponent.getKoin
 
 fun main(args: Array<String>) {
+    // Service mode has no window and no tray, and must not need a display at all.
+    if (SERVICE_ARG in args) System.setProperty("java.awt.headless", "true")
     SafeLog.verbose = true
     startKoin {
         modules(desktopModule)
@@ -87,7 +100,7 @@ fun main(args: Array<String>) {
     val storagePaths = getKoin().get<AppStoragePaths>()
     val instanceSignal = InstanceSignal(storagePaths.filesDir)
     if (!SingleInstanceLock(storagePaths.filesDir).acquire()) {
-        if (!instanceSignal.requestShow()) {
+        if (!instanceSignal.requestShow() && SERVICE_ARG !in args) {
             JOptionPane.showMessageDialog(
                 null,
                 runBlocking { getString(DesktopRes.string.app_already_running) },
@@ -98,9 +111,12 @@ fun main(args: Array<String>) {
         exitProcess(0)
     }
     val settingsRepository = getKoin().get<SettingsRepository>()
-    val startHidden = DesktopAutoStart.BACKGROUND_ARG in args && runBlocking {
+    // --service: the app runs only to keep the virtual drive mounted (a systemd user service on
+    // a console with no tray). It starts hidden once signed in and never exits on its own.
+    val serviceMode = SERVICE_ARG in args
+    val startHidden = (DesktopAutoStart.BACKGROUND_ARG in args && runBlocking {
         settingsRepository.preferences.first().let { it.onboardingComplete && it.autoBackupEnabled }
-    }
+    }) || (serviceMode && runBlocking { settingsRepository.preferences.first().onboardingComplete })
     val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     getKoin().get<DebugLogController>().start(backgroundScope, alwaysVerbose = true)
     backgroundScope.launch {
@@ -119,6 +135,34 @@ fun main(args: Array<String>) {
             updateChecks = prefs.updateCheckEnabled
         )
     }
+    val virtualDrive = VirtualDriveManager(
+        fileRepository = getKoin().get(),
+        transferRepository = getKoin().get(),
+        trashRepository = getKoin().get(),
+        mediaSourceFactory = getKoin().get(),
+        settingsRepository = settingsRepository,
+        authRepository = getKoin().get(),
+        storagePaths = storagePaths,
+        telegramClient = getKoin().get(),
+        streamingImporter = getKoin().get(),
+        transferTracker = getKoin().get()
+    )
+    virtualDrive.start(backgroundScope)
+    if (serviceMode) {
+        // No UI: keep the drive mounted, and exit with an error when it cannot be, so that
+        // systemd restarts the service instead of leaving it "active" and doing nothing.
+        runService(settingsRepository, virtualDrive, backgroundScope)
+        return
+    }
+    if (System.getProperty("os.name").startsWith("Windows")) {
+        // Games copied into T:\Biblioteca\roms enter catalogo.json by themselves (only this app writes it).
+        LibraryAutoCatalogService(
+            fileDao = getKoin().get(), transferDao = getKoin().get(), tracker = getKoin().get(),
+            settings = settingsRepository, sync = getKoin().get(), auth = getKoin().get(),
+            holder = getKoin().get(), cloud = DriveLibraryCloud(virtualDrive), covers = LibretroCovers(),
+            backupDir = File(storagePaths.filesDir, "library-catalog-backups")
+        ).start(backgroundScope)
+    }
     val autoStart = getKoin().get<DesktopAutoStart>()
     settingsRepository.preferences
         .map { it.onboardingComplete && it.autoBackupEnabled && it.startWithComputer }
@@ -131,7 +175,7 @@ fun main(args: Array<String>) {
         val windowState = rememberWindowState(width = 1200.dp, height = 800.dp)
         var windowVisible by remember { mutableStateOf(!startHidden) }
         var focusRequests by remember { mutableIntStateOf(0) }
-        val keepRunning by remember { backgroundPolicy.keepRunning }
+        val keepRunning by remember { backgroundPolicy.keepRunning.map { it || serviceMode } }
             .collectAsState(initial = null)
         val trayState = rememberTrayState()
         val showWindow: () -> Unit = {
@@ -219,7 +263,11 @@ fun main(args: Array<String>) {
                 AppTheme.SYSTEM -> systemDark
             }
             LaunchedEffect(darkTitleBar) { WindowsTitleBar.setDark(window, darkTitleBar) }
-            CompositionLocalProvider(LocalFullscreenController provides fullscreenController) {
+            val driveShortcut = remember { DriveShortcut(virtualDrive) }
+            CompositionLocalProvider(
+                LocalFullscreenController provides fullscreenController,
+                LocalLibraryDrive provides driveShortcut
+            ) {
                 ProvideDesktopPlatformActions {
                     TeleDriveApp(
                         pendingShare = getKoin().get<PendingShare>(),
@@ -232,5 +280,56 @@ fun main(args: Array<String>) {
     }
 }
 
+private const val SERVICE_ARG = "--service"
+private const val SERVICE_MOUNT_TIMEOUT_MS = 180_000L
+
+/**
+ * What the window's view model does when the app is signed in, without the window: starts the
+ * stored Telegram session, then catches up with the channel and follows its changes, so files
+ * that other devices add, replace or delete show up in the mounted drive without a restart.
+ */
+private fun startServiceSync(scope: CoroutineScope) {
+    val auth = getKoin().get<TelegramAuthRepository>()
+    val channels = getKoin().get<ChannelRepository>()
+    val sync = getKoin().get<SyncRepository>()
+    scope.launch {
+        runCatching { auth.startFromStoredCredentials() }
+        auth.authState.first { it == TelegramAuthState.Ready }
+        while (true) {
+            runCatching {
+                channels.refreshKnown()
+                sync.syncOnStart()
+                sync.catchUpWithRemote()
+                sync.followRemoteChanges()
+            }.onFailure { System.err.println("TeleDrive service: sync stopped: ${it.message}") }
+            kotlinx.coroutines.delay(10_000)
+        }
+    }
+}
+
+private fun runService(settings: SettingsRepository, drive: VirtualDriveManager, scope: CoroutineScope) {
+    runBlocking {
+        if (!settings.preferences.first().onboardingComplete) {
+            System.err.println("TeleDrive service: not signed in yet. Sign in once from the desktop app.")
+            exitProcess(2)
+        }
+        startServiceSync(scope)
+        val deadline = System.currentTimeMillis() + SERVICE_MOUNT_TIMEOUT_MS
+        while (!drive.isMounted) {
+            if (System.currentTimeMillis() > deadline) {
+                System.err.println("TeleDrive service: the drive did not mount in time.")
+                exitProcess(3)
+            }
+            kotlinx.coroutines.delay(500)
+        }
+        while (true) {
+            kotlinx.coroutines.delay(5_000)
+            if (!drive.isMounted) {
+                System.err.println("TeleDrive service: the drive was unmounted (signed out?).")
+                exitProcess(4)
+            }
+        }
+    }
+}
 private const val MIN_WINDOW_WIDTH = 480
 private const val MIN_WINDOW_HEIGHT = 600

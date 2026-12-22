@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.settings
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -90,6 +91,8 @@ import com.drdisagree.teledrive.resources.settings_back_new_files_instantly
 import com.drdisagree.teledrive.resources.settings_back_new_media_instantly
 import com.drdisagree.teledrive.resources.settings_background_playback
 import com.drdisagree.teledrive.resources.settings_backup_folders_title
+import com.drdisagree.teledrive.resources.settings_auto_catalog_summary
+import com.drdisagree.teledrive.resources.settings_auto_catalog_title
 import com.drdisagree.teledrive.resources.settings_backup_interval
 import com.drdisagree.teledrive.resources.settings_backup_results
 import com.drdisagree.teledrive.resources.settings_block_screenshots
@@ -499,6 +502,16 @@ private fun BackupSection(
                 checked = prefs.startWithComputer,
                 onChange = { value ->
                     viewModel.update { it.copy(startWithComputer = value) }
+                }
+            )
+        }
+        add(visible = capabilities.usesPointerSelection && System.getProperty("os.name").startsWith("Windows")) {
+            SettingsSwitchRow(
+                title = stringResource(Res.string.settings_auto_catalog_title),
+                subtitle = stringResource(Res.string.settings_auto_catalog_summary),
+                checked = prefs.autoCatalogEnabled,
+                onChange = { value ->
+                    viewModel.update { it.copy(autoCatalogEnabled = value) }
                 }
             )
         }
@@ -970,7 +983,7 @@ private fun KeyBackupWarning(onSetPassphrase: () -> Unit) {
                 )
             }
             Spacer(Modifier.width(12.dp))
-            TextButton(onClick = onSetPassphrase) {
+            TextButton(shape = AppButtonShape, onClick = onSetPassphrase) {
                 Text(
                     text = stringResource(Res.string.settings_set),
                     color = MaterialTheme.colorScheme.onErrorContainer

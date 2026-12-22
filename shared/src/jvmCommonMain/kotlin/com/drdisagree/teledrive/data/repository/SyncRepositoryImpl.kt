@@ -91,7 +91,23 @@ class SyncRepositoryImpl(
 
     override suspend fun syncOnStart(): AppResult<SyncStats> {
         fileDao.repairBackedUpStates()
+        republishStaleTrash()
         return runSync(incremental = fileDao.fileCount(activeChannel.id()) > 0)
+    }
+
+    /**
+     * A file trashed before its upload finished went out with a caption that lists it as live,
+     * so other devices still show it. The recorded base is what the caption says; once the edit
+     * is accepted the base carries the trash and the file is not picked again.
+     */
+    private suspend fun republishStaleTrash() {
+        val stale = fileDao.trashedWithRemoteNotQueued()
+            .filter { FileBase.fromText(it.remoteBase)?.trashedAt == null }
+            .map { it.id }
+        if (stale.isEmpty()) return
+        SafeLog.d(TAG, "Republishing ${stale.size} trashed files whose caption misses the trash")
+        stale.chunked(SQL_BATCH).forEach { fileDao.markPendingPublish(it) }
+        publishScheduler.kick()
     }
 
     override suspend fun catchUpWithRemote(): AppResult<SyncStats>? {

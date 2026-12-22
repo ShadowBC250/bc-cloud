@@ -9,7 +9,8 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain(17)
+    // jfuse (virtual drive) uses the FFM API, which needs JDK 25.
+    jvmToolchain(25)
 }
 
 val generateBuildInfo = tasks.register("generateBuildInfo") {
@@ -57,6 +58,7 @@ dependencies {
     implementation(libs.koin.compose)
     implementation(libs.jna.platform)
     implementation(libs.vlcj)
+    implementation(libs.jfuse)
     implementation(libs.metadata.extractor)
     testImplementation(libs.junit)
     testImplementation(libs.koin.test)
@@ -274,6 +276,8 @@ val ciBuild = providers.gradleProperty("ciBuild").isPresent
 compose.desktop {
     application {
         mainClass = "com.drdisagree.teledrive.desktop.MainKt"
+        // jfuse calls WinFsp/libfuse through the Foreign Function & Memory API.
+        jvmArgs += listOf("--enable-native-access=ALL-UNNAMED")
         providers.gradleProperty("desktopJavaHome").orNull?.let { javaHome = it }
 
         nativeDistributions {

@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.components
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -76,7 +77,7 @@ fun EmptyState(
         }
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(20.dp))
-            Button(onClick = onAction, shapes = ButtonDefaults.shapes()) {
+            Button(onClick = onAction, shapes = AppButtonShapes) {
                 Text(actionLabel)
             }
         }
@@ -107,7 +108,7 @@ fun ErrorState(
             Spacer(Modifier.height(16.dp))
             Button(
                 onClick = it,
-                shapes = ButtonDefaults.shapes()
+                shapes = AppButtonShapes
             ) { Text(stringResource(Res.string.common_retry)) }
         }
     }

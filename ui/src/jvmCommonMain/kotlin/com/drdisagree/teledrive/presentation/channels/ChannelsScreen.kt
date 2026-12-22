@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.channels
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -487,7 +488,7 @@ private fun DeleteChannelDialog(
             FocusRingHost {
                 Button(
                     onClick = onConfirm,
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = AppButtonShapes,
                     enabled = matches,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
@@ -500,7 +501,7 @@ private fun DeleteChannelDialog(
             FocusRingHost {
                 OutlinedButton(
                     onClick = onDismiss,
-                    shapes = ButtonDefaults.shapes()
+                    shapes = AppButtonShapes
                 ) { Text(stringResource(Res.string.common_cancel)) }
             }
         }
@@ -546,7 +547,7 @@ private fun ChannelNameDialog(
             FocusRingHost {
                 Button(
                     onClick = { onConfirm(label.trim()) },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = AppButtonShapes,
                     enabled = label.isNotBlank()
                 ) { Text(confirmLabel) }
             }
@@ -555,7 +556,7 @@ private fun ChannelNameDialog(
             FocusRingHost {
                 OutlinedButton(
                     onClick = onDismiss,
-                    shapes = ButtonDefaults.shapes()
+                    shapes = AppButtonShapes
                 ) { Text(stringResource(Res.string.common_cancel)) }
             }
         }

@@ -13,7 +13,13 @@ sealed interface Route {
     @Serializable
     data class Files(
         val folderId: String? = null,
-        val focusFileId: String? = null
+        val focusFileId: String? = null,
+        /** Opens the file picker once on arrival: the window's "Enviar jogos" button. */
+        val pickUpload: Boolean = false,
+        /** Opens the folder picker once: a whole system folder goes into this one. */
+        val pickFolder: Boolean = false,
+        /** A folder on this PC the user chose to send here; sent once, when the screen opens. */
+        val uploadPath: String? = null
     ) : Route
 
     @Serializable
@@ -64,6 +70,10 @@ sealed interface Route {
 
     @Serializable
     data class Collection(val type: String) : Route
+
+    /** A list of the whole game library: see [com.drdisagree.teledrive.presentation.shell.LibraryView]. */
+    @Serializable
+    data class LibraryList(val view: String) : Route
 
     @Serializable
     data object Settings : Route

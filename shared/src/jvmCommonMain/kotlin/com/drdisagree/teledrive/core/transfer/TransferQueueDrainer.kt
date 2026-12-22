@@ -132,12 +132,19 @@ class TransferQueueDrainer(
     /**
      * Raising the setting wakes a parked slot at once; returns false once the queue drains so the
      * slot can finish.
+     *
+     * A parked slot only keeps waiting while an active slot is still running a transfer. Without
+     * that check, work queued after the active slots finished kept every parked slot alive
+     * forever: they can never claim it themselves, so the drain never returned and the scheduler
+     * dropped every later kick as "already draining". Letting them finish ends the drain, and the
+     * scheduler's pending kick starts a fresh one that claims the new work.
      */
     private suspend fun awaitSlot(slot: Int): Boolean {
         val widened = withTimeoutOrNull(SLOT_WAIT_MS.milliseconds) {
             settingsRepository.preferences.first { slot < concurrencyOf(it) }
         }
         if (widened != null) return true
+        if (!othersBusy()) return false
         val hold = currentHold(settingsRepository.preferences.first())
         return nextClaimable(includeBackups = hold == null) != null
     }

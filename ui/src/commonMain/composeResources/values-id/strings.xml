@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TeleDrive</string>
+    <string name="app_name">BC Cloud</string>
     <string name="app_backed_up">Dicadangkan</string>
     <string name="app_drive_recreated">Drive Anda telah dihapus di Telegram, sehingga drive kosong baru telah dibuat</string>
     <string name="app_no_results">Tidak ada hasil</string>
@@ -133,8 +133,8 @@
 
     <!-- App lock -->
     <string name="lock_no_screen_lock">Kunci layar tidak tersedia di perangkat ini. Aplikasi akan terbuka.</string>
-    <string name="lock_prompt_title">Buka kunci TeleDrive</string>
-    <string name="lock_screen_title">TeleDrive terkunci</string>
+    <string name="lock_prompt_title">Buka kunci BC Cloud</string>
+    <string name="lock_screen_title">BC Cloud terkunci</string>
     <string name="lock_too_many_attempts">Terlalu banyak percobaan. Coba lagi nanti.</string>
     <string name="lock_unlock">Buka kunci</string>
     <string name="session_broken_action">Masuk kembali</string>
@@ -163,7 +163,7 @@
     <string name="onboarding_api_id">API ID</string>
     <string name="onboarding_api_id_number">API ID harus berupa angka</string>
     <string name="onboarding_choose_api_dev_tools">Pilih "API development tools" dan buat aplikasi. Gunakan nama apa saja.</string>
-    <string name="onboarding_copy_api_keys">Salin api_id dan api_hash ke TeleDrive.</string>
+    <string name="onboarding_copy_api_keys">Salin api_id dan api_hash ke BC Cloud.</string>
     <string name="onboarding_get_api_keys">Dapatkan kunci API Anda</string>
     <string name="onboarding_my_telegram_org">my.telegram.org</string>
     <string name="onboarding_one_time_setup_keys">Pengaturan sekali saja. Kunci Anda tersimpan secara lokal dan terenkripsi.</string>
@@ -227,7 +227,7 @@
     <string name="onboarding_allow_media">Izinkan akses ke media</string>
     <string name="onboarding_files_access_covers_documents">Akses ke semua file mencakup dokumen, unduhan, dan kartu SD. Tanpa izin ini, folder tersebut tidak dapat dicadangkan.</string>
     <string name="onboarding_storage_access">Akses penyimpanan</string>
-    <string name="onboarding_teledrive_needs_media_files">TeleDrive memerlukan izin akses file dan media untuk mencadangkannya, serta notifikasi untuk menampilkan progres transfer.</string>
+    <string name="onboarding_teledrive_needs_media_files">BC Cloud memerlukan izin akses file dan media untuk mencadangkannya, serta notifikasi untuk menampilkan progres transfer.</string>
 
     <!-- Onboarding: drive setup -->
     <string name="onboarding_channel_files_in_channel">%1$d file di channel ini</string>
@@ -351,6 +351,8 @@
     <string name="files_share_needs_local">Unduh file ini sebelum membagikannya</string>
     <string name="files_show_in_file_manager">Tampilkan di pengelola file</string>
     <string name="files_sort">Urutkan</string>
+    <string name="files_view_list">Tampilkan sebagai daftar</string>
+    <string name="files_view_grid">Tampilkan sebagai kisi</string>
     <string name="files_sort_ascending">Menaik</string>
     <string name="files_sort_backup_status">Status cadangan</string>
     <string name="files_sort_date_added">Tanggal ditambahkan</string>
@@ -583,7 +585,7 @@
 
     <!-- Drives and channels -->
     <string name="channels_channel_container">channel-container</string>
-    <string name="channels_create_one_teledrive_store">Buat sebuah drive dan TeleDrive akan menyimpan file Anda di channel pribadi tersebut.</string>
+    <string name="channels_create_one_teledrive_store">Buat sebuah drive dan BC Cloud akan menyimpan file Anda di channel pribadi tersebut.</string>
     <string name="channels_creates_private_channel_account">Membuat sebuah channel Telegram pribadi di akun Anda. Penamaan membantu Anda membedakan berbagai drive Anda.</string>
     <string name="channels_creating_drive">Membuat drive</string>
     <string name="channels_delete_confirm_hint">Ketik %1$s untuk mengonfirmasi</string>
@@ -848,9 +850,9 @@
     <!-- Permissions -->
     <string name="permission_all_files_rationale">Wajib diizinkan untuk mencadangkan Dokumen, Unduhan, dan folder di Kartu SD</string>
     <string name="permission_all_files_title">Akses Semua File</string>
-    <string name="permission_battery_rationale">Menjaga proses unggah dan sinkronisasi tetap berjalan walau aplikasi TeleDrive ditutup</string>
+    <string name="permission_battery_rationale">Menjaga proses unggah dan sinkronisasi tetap berjalan walau aplikasi BC Cloud ditutup</string>
     <string name="permission_battery_title">Penggunaan baterai tak dibatasi (unrestricted)</string>
-    <string name="permission_missing_message">TeleDrive tidak dapat membaca %1$s Anda tanpa izin akses.</string>
+    <string name="permission_missing_message">BC Cloud tidak dapat membaca %1$s Anda tanpa izin akses.</string>
     <string name="permission_not_allowed">Tidak Diizinkan \u00b7 %1$s</string>
     <string name="permission_notifications_rationale">Menampilkan progres transfer dan status cadangan di bilah notifikasi</string>
     <string name="permission_notifications_title">Notifikasi</string>
@@ -873,6 +875,8 @@
     <string name="picker_use_saf">Gunakan pemilih folder bawaan sistem (SAF)</string>
 
     <!-- About -->
+    <string name="about_based_on">Berdasarkan TeleDrive oleh Mahmudul Hasan Khan (DrDisagree), dimodifikasi. Berlisensi Apache 2.0.</string>
+    <string name="about_original_project">Proyek asli</string>
     <string name="about_auto_check">Periksa otomatis</string>
     <string name="about_auto_check_summary">Memeriksa versi baru setiap hari sekali</string>
     <string name="about_check_updates">Periksa Pembaruan</string>
@@ -1000,4 +1004,242 @@
     <string name="channels_remove_picture">Hapus gambar</string>
     <string name="channels_updating_picture">Memperbarui gambar…</string>
     <string name="error_image_unreadable">Tidak dapat membaca gambar itu</string>
+    <string name="shell_send_games">Kirim game</string>
+    <string name="shell_open_drive">Buka %1$s</string>
+    <string name="shell_search">Cari</string>
+    <string name="shell_all_library">Seluruh pustaka</string>
+    <string name="shell_library_empty">Belum ada sistem di cloud</string>
+    <string name="shell_maker_arcade">Arkade</string>
+    <string name="shell_maker_other">Lainnya</string>
+    <string name="shell_open_transfers">Lihat transfer</string>
+    <string name="shell_progress">%1$s dari %2$s, %3$s</string>
+    <string name="shell_eta">Selesai dalam %1$s</string>
+    <string name="overview_col_system">Sistem</string>
+    <string name="overview_col_games">Game</string>
+    <string name="overview_col_files">File</string>
+    <string name="overview_col_space">Ruang</string>
+    <string name="overview_today">Hari ini</string>
+    <string name="overview_connection">Koneksi</string>
+    <string name="overview_catalog">Daftar game</string>
+    <string name="overview_empty">Belum ada sistem di cloud. Salin game ke Biblioteca/roms/&lt;sistem&gt; di drive atau pakai Kirim game.</string>
+    <string name="overview_share">%1$s memakai %2$s ruang.</string>
+    <plurals name="overview_title">
+        <item quantity="one">%1$s game di cloud, %2$s</item>
+        <item quantity="other">%1$s game di cloud, %2$s</item>
+    </plurals>
+    <string name="ficha_empty">Pilih file di daftar untuk melihat detailnya.</string>
+    <string name="ficha_language">Bahasa</string>
+    <string name="ficha_portuguese">Portugis (PT-BR)</string>
+    <string name="ficha_other_language">Asli</string>
+    <string name="ficha_size">Ukuran</string>
+    <string name="ficha_sent">Ditambahkan</string>
+    <string name="ficha_file">Jenis</string>
+    <string name="ficha_where">Lokasi</string>
+    <string name="ficha_cloud">Di cloud</string>
+    <string name="ficha_sending">Belum ada di cloud</string>
+    <string name="ficha_this_pc">Di komputer ini</string>
+    <string name="ficha_not_here">Hanya di cloud</string>
+    <string name="shell_keep">Simpan di PC</string>
+    <string name="shell_close_transfers">Tutup transfer</string>
+    <string name="shell_attention">Perlu perhatian</string>
+    <string name="shell_outside_cloud">Di luar cloud</string>
+    <string name="shell_portuguese">Berbahasa Portugis</string>
+    <string name="shell_on_pc">Di komputer ini</string>
+    <string name="overview_col_pt">PT-BR</string>
+    <string name="list_outside_hint">File pustaka yang belum dikirim. BC-250 hanya melihat yang ada di cloud.</string>
+    <string name="list_portuguese_hint">File dengan PT-BR atau BR di nama, atau di dalam folder PT-BR.</string>
+    <string name="list_attention_hint">Yang tidak bisa dimasukkan ke daftar game, dan alasannya.</string>
+    <string name="list_col_file">File</string>
+    <string name="list_col_reason">Alasan</string>
+    <string name="list_col_state">Status</string>
+    <string name="list_state_cloud">Di cloud</string>
+    <string name="list_state_waiting">Menunggu dikirim</string>
+    <string name="list_empty">Tidak ada apa pun.</string>
+    <string name="bc_no_list">Belum ada daftar game</string>
+    <string name="bc_updating">Menyinkronkan daftar</string>
+    <string name="bc_ok">Daftar terbaru</string>
+    <string name="bc_sent_at">Daftar terakhir ditulis: %1$s</string>
+    <string name="bc_note">BC-250 membaca daftar ini dari cloud.</string>
+    <string name="speed_title">Kecepatan satu jam terakhir</string>
+    <string name="speed_idle">Tidak ada transfer saat ini.</string>
+    <string name="speed_now">Sekarang: %1$s</string>
+    <plurals name="shell_selected">
+        <item quantity="other">%1$s dipilih</item>
+    </plurals>
+    <plurals name="bc_waiting">
+        <item quantity="other">%1$s file belum ada di daftar</item>
+    </plurals>
+    <plurals name="bc_games">
+        <item quantity="other">Daftar berisi %1$s game</item>
+    </plurals>
+    <string name="overview_col_on_pc">Di PC</string>
+    <string name="overview_col_last">Terakhir dikirim</string>
+    <string name="overview_games_share">%1$s dan %2$s memiliki %3$s game.</string>
+    <string name="overview_more_title">Sistem lain</string>
+    <string name="overview_more_hint">Pilih folder sistem di PC untuk dikirim. Tidak ada yang dikirim sebelum dipilih.</string>
+    <string name="overview_choose_to_send">Pilih yang dikirim</string>
+    <string name="day_today">hari ini, %1$s</string>
+    <string name="day_yesterday">kemarin, %1$s</string>
+    <string name="week_title">Game dikirim minggu ini</string>
+    <string name="games_empty_title">%1$s kosong</string>
+    <string name="games_empty_hint">Salin game ke folder %1$s di T: atau gunakan Kirim game.</string>
+    <string name="games_filter_all">Semua</string>
+    <string name="games_filter_sending">Mengirim</string>
+    <string name="games_filter_attention">Perlu perhatian</string>
+    <string name="games_col_name">Nama</string>
+    <string name="games_col_date">Tanggal</string>
+    <string name="state_cloud_only">Hanya di cloud</string>
+    <string name="state_on_pc">Di komputer ini</string>
+    <string name="state_sending">Mengirim</string>
+    <string name="state_waiting">Menunggu dikirim</string>
+    <string name="state_attention">Perlu perhatian</string>
+    <string name="menu_reveal">Tampilkan di %1$s</string>
+    <string name="menu_keep">Simpan di komputer ini</string>
+    <string name="menu_free">Kosongkan ruang (hanya cloud)</string>
+    <string name="menu_details">Detail</string>
+    <string name="menu_trash">Pindahkan ke Sampah</string>
+    <string name="free_title">Kosongkan ruang?</string>
+    <string name="free_message">Salinan %1$s dihapus dari komputer ini. Tidak ada yang dihapus dari cloud dan bisa diunduh lagi.</string>
+    <string name="free_place">Lokasi</string>
+    <string name="free_now">Sekarang</string>
+    <string name="free_after">Sesudah</string>
+    <string name="free_cloud">Cloud</string>
+    <string name="free_has">Ada</string>
+    <string name="free_in_list">Di daftar</string>
+    <string name="free_not_in_list">Tidak di daftar</string>
+    <string name="free_this_pc">Komputer ini</string>
+    <string name="free_free">Kosong</string>
+    <string name="ficha_in_list">Di daftar BC-250</string>
+    <string name="ficha_not_in_list">Belum di daftar BC-250</string>
+    <string name="offline_title">Tidak ada koneksi</string>
+    <string name="offline_since">Transfer berhenti pukul %1$s. Tidak ada yang hilang: akan lanjut saat internet kembali.</string>
+    <string name="offline_retry">Coba sekarang</string>
+    <string name="panel_title">Transfer</string>
+    <string name="panel_pause_all">Jeda semua</string>
+    <string name="panel_resume_all">Lanjutkan semua</string>
+    <string name="panel_collapse">Ciutkan</string>
+    <string name="bc_listed">%1$s dari %2$s file sudah di daftar</string>
+    <string name="attention_open_system">Buka sistem</string>
+    <plurals name="overview_sending">
+        <item quantity="other">Mengirim %1$s</item>
+    </plurals>
+    <plurals name="attention_see_all">
+        <item quantity="other">Lihat semua %1$s</item>
+    </plurals>
+    <plurals name="games_subtitle">
+        <item quantity="other">%1$s game, %2$s</item>
+    </plurals>
+    <plurals name="free_message_many">
+        <item quantity="other">Salinan %1$s game dihapus dari komputer ini. Tidak ada yang dihapus dari cloud.</item>
+    </plurals>
+    <string name="tp_col_game">Game</string>
+    <string name="tp_col_type">Jenis</string>
+    <string name="tp_col_progress">Kemajuan</string>
+    <string name="tp_col_speed">Kecepatan</string>
+    <string name="tp_col_left">Sisa</string>
+    <string name="tp_queue">Antre, ke-%1$s</string>
+    <string name="tp_failed">Berhenti di tengah</string>
+    <string name="tp_paused">Dijeda</string>
+    <string name="tp_done_at">Terkirim %1$s</string>
+    <string name="tp_download">Unduhan</string>
+    <string name="tp_empty">Tidak ada transfer.</string>
+    <string name="tp_pause">Jeda</string>
+    <string name="tp_resume">Lanjutkan</string>
+    <string name="tp_cancel">Batal</string>
+    <string name="tp_retry">Kirim lagi</string>
+    <string name="list_cloud_only_hint">Game di cloud yang tidak memakai ruang di komputer ini.</string>
+    <string name="list_on_pc_hint">Game dengan salinan di komputer ini. Mengosongkan ruang hanya menghapus salinan ini.</string>
+    <string name="attention_locate">Cari file</string>
+    <string name="attention_formats">Lihat format diterima</string>
+    <string name="formats_title">Format diterima: %1$s</string>
+    <string name="formats_intro">Daftar game menerima file dengan ekstensi ini:</string>
+    <string name="formats_unknown">Folder %1$s tidak bernama sistem yang dikenal. Gunakan nama folder ES-DE (misalnya nes, snes, psx).</string>
+    <string name="collection_not_set">Pilih folder koleksi di PC ini untuk melihat yang belum ada di cloud.</string>
+    <string name="collection_choose">Folder koleksi</string>
+    <string name="collection_change">Ganti folder</string>
+    <string name="collection_recount">Hitung ulang</string>
+    <string name="collection_counting">Menghitung koleksi… %1$s sistem sejauh ini.</string>
+    <string name="collection_unreadable">Tidak dapat membaca %1$s.</string>
+    <string name="collection_none_missing">Semua sistem koleksi sudah di cloud.</string>
+    <string name="collection_missing_size">%1$s game, %2$s</string>
+    <string name="collection_send">Kirim</string>
+    <string name="collection_send_hint">Sistem koleksi yang belum ada di cloud. Tidak ada yang dikirim sebelum Anda menekan Kirim.</string>
+    <string name="collection_other_folder">Folder lain…</string>
+    <string name="bc_new_appear">Yang baru muncul di BC-250 setelah daftar selesai.</string>
+    <plurals name="tp_more">
+        <item quantity="other">Dan %1$s lagi dalam antrean.</item>
+    </plurals>
+    <plurals name="collection_missing">
+        <item quantity="other">%1$s sistem lagi belum di cloud</item>
+    </plurals>
+    <string name="free_unlink_title">Berhenti menghitung sebagai salinan?</string>
+    <string name="free_unlink_confirm">Berhenti menghitung</string>
+    <string name="free_still_used">%1$s tetap terpakai</string>
+    <string name="library_upload_nothing">Tidak ada yang dikirim: pustaka game hanya menerima game dari sistem yang benar (teks, gambar, dan simpanan tidak ikut).</string>
+    <string name="overview_files_cell">%1$s berkas</string>
+    <string name="collection_no_systems">Tidak ada folder di %1$s yang bernama sistem (misalnya nes, snes, psx).</string>
+    <plurals name="free_originals">
+        <item quantity="other">%1$s file adalah file asli Anda, di luar folder BC Cloud: tetap di tempatnya dan hanya berhenti dihitung sebagai salinan di komputer ini. Ini tidak mengosongkan ruang.</item>
+    </plurals>
+    <plurals name="overview_files_outside_list">
+        <item quantity="other">Ditambah %1$s file di sistem yang belum ada di daftar game.</item>
+    </plurals>
+    <plurals name="games_subtitle_files">
+        <item quantity="other">%1$s file, %2$s</item>
+    </plurals>
+    <string name="home_section_library">Pustaka game</string>
+    <plurals name="library_games">
+        <item quantity="other">%1$d game</item>
+    </plurals>
+    <string name="library_catalog_ok">Daftar sudah terbaru</string>
+    <string name="library_catalog_updating">Memperbarui daftar…</string>
+    <string name="library_catalog_error">Daftar belum dapat diperbarui</string>
+    <plurals name="library_catalog_attention">
+        <item quantity="other">%1$d item perlu diperiksa</item>
+    </plurals>
+    <string name="library_catalog_attention_title">Item yang perlu diperiksa</string>
+    <string name="library_catalog_close">Tutup</string>
+    <string name="library_why_extension">Jenis file tidak biasa: tidak dimasukkan ke daftar</string>
+    <string name="library_why_folder">Folder yang bukan folder game (.ps3dir): tidak dimasukkan ke daftar</string>
+    <string name="library_why_repeated">Game lain di sistem ini memiliki nama yang sama</string>
+    <string name="library_why_loose_disc">File .bin lepas di sistem berbasis disk: salin juga file .cue-nya</string>
+    <string name="library_why_system">Folder sistem tidak dikenal</string>
+    <string name="library_why_incomplete">File yang disebut oleh game tidak ada</string>
+    <string name="library_why_empty">File kosong</string>
+    <string name="library_why_partial">Sebagian file game ini hilang dari cloud; game tetap ada di daftar</string>
+    <string name="library_why_folder_missing">Folder sistem tidak ada; game di dalamnya tetap ada di daftar</string>
+    <string name="library_why_upload_failed">Unggahan gagal</string>
+    <string name="library_why_no_hash">Tidak dapat membaca file untuk memeriksanya</string>
+    <string name="library_why_other">Perlu diperiksa</string>
+    <string name="settings_auto_catalog_title">Daftar game otomatis</string>
+    <string name="settings_auto_catalog_summary">Game yang disalin ke Biblioteca/roms masuk sendiri ke catalogo.json setelah selesai diunggah. Hanya komputer ini yang menulis daftar.</string>
+    <string name="library_system_line">%1$s · %2$s</string>
+    <string name="library_open_system">Buka %1$s</string>
+    <string name="files_keep_on_computer">Simpan di komputer ini</string>
+    <string name="files_free_cloud_only">Kosongkan ruang (hanya di cloud)</string>
+    <string name="files_free_title">Kosongkan ruang?</string>
+    <string name="files_free_message">Salinan yang dibuat aplikasi akan dihapus dari komputer ini. File milik Anda, yang dikirim dari lokasi aslinya, tetap di tempatnya dan tidak mengosongkan ruang. Tidak ada yang dihapus dari cloud.</string>
+    <string name="files_free_confirm">Kosongkan</string>
+    <string name="files_free_blocked">%1$d file masih diunggah. Tunggu sampai unggahan selesai.</string>
+    <string name="files_free_nothing">Tidak ada yang perlu dikosongkan: file ini sudah hanya ada di cloud.</string>
+    <string name="files_col_name">Nama</string>
+    <string name="files_col_size">Ukuran</string>
+    <string name="files_col_date">Diubah</string>
+    <string name="files_col_status">Status</string>
+    <string name="situation_cloud_only">Hanya di cloud</string>
+    <string name="situation_on_computer">Ada di komputer ini</string>
+    <string name="situation_kept">Disimpan di komputer ini</string>
+    <string name="situation_downloading">Mengunduh</string>
+    <string name="situation_uploading">Mengunggah</string>
+    <string name="situation_upload_failed">Unggahan gagal</string>
+    <string name="situation_only_here">Hanya di komputer ini</string>
+    <plurals name="home_encrypted_message">
+        <item quantity="other">%1$d file di drive ini dienkripsi. Pulihkan kunci enkripsi Anda untuk melihatnya.</item>
+    </plurals>
+    <plurals name="channels_encrypted_files">
+        <item quantity="other">%1$d file terenkripsi</item>
+    </plurals>
+    <string name="home_encrypted_title">File terenkripsi ditemukan</string>
+    <string name="home_encrypted_open_settings">Buka pengaturan</string>
+    <string name="home_encrypted_later">Nanti</string>
 </resources>

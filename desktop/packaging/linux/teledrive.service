@@ -1,0 +1,23 @@
+# TeleDrive como serviço de usuário (mantém a nuvem montada em ~/TeleDrive, sem janela).
+# Instalar:  mkdir -p ~/.config/systemd/user && cp teledrive.service ~/.config/systemd/user/
+#            systemctl --user daemon-reload && systemctl --user start teledrive
+# Início automático (só com o OK do usuário):  systemctl --user enable teledrive
+# Antes de ativar, entre na conta uma vez pelo Modo Desktop (o serviço não faz login).
+[Unit]
+Description=TeleDrive (nuvem montada em ~/TeleDrive)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# O Compose precisa de um display, mesmo com a janela escondida: usa o Xwayland que existir
+# (Modo Desktop ou gamescope do Modo Jogo).
+ExecStart=/bin/sh -c 'for n in 0 1 2 3; do if [ -S /tmp/.X11-unix/X$n ]; then export DISPLAY=:$n; break; fi; done; exec "$HOME/Applications/TeleDrive/bin/TeleDrive" --service'
+# Se o app morrer sem desmontar, solta o ponto de montagem antes de subir de novo.
+ExecStartPre=-/usr/bin/fusermount3 -uz %h/TeleDrive
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

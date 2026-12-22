@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TeleDrive</string>
+    <string name="app_name">BC Cloud</string>
     <string name="app_backed_up">Backed up</string>
     <string name="app_drive_recreated">Your drive was deleted in Telegram, so a new empty one was created</string>
     <string name="app_no_results">No results</string>
@@ -9,6 +9,54 @@
     <string name="app_search_drive">Search your drive</string>
     <string name="app_search_files">Search files</string>
     <string name="app_search_name_filter_type">Search by name, or filter by type and backup status.</string>
+    <string name="home_section_library">Game library</string>
+    <plurals name="library_games">
+        <item quantity="one">%1$d game</item>
+        <item quantity="other">%1$d games</item>
+    </plurals>
+    <string name="library_catalog_ok">List up to date</string>
+    <string name="library_catalog_updating">Updating list…</string>
+    <string name="library_catalog_error">The list could not be updated yet</string>
+    <plurals name="library_catalog_attention">
+        <item quantity="one">%1$d item needs attention</item>
+        <item quantity="other">%1$d items need attention</item>
+    </plurals>
+    <string name="library_catalog_attention_title">Items that need attention</string>
+    <string name="library_catalog_close">Close</string>
+    <string name="library_why_extension">Unusual file type: not listed</string>
+    <string name="library_why_folder">A folder that is not a game folder (.ps3dir): not listed</string>
+    <string name="library_why_repeated">Another game in this system has the same name</string>
+    <string name="library_why_loose_disc">A loose .bin in a disc system: copy its .cue too</string>
+    <string name="library_why_system">Unknown system folder</string>
+    <string name="library_why_incomplete">Files named by the game are missing</string>
+    <string name="library_why_empty">Empty file</string>
+    <string name="library_why_partial">Part of this game\'s files is gone from the cloud; it was kept in the list</string>
+    <string name="library_why_folder_missing">The system folder is missing; its games were kept in the list</string>
+    <string name="library_why_upload_failed">The upload failed</string>
+    <string name="library_why_no_hash">Could not read the file to check it</string>
+    <string name="library_why_other">Needs a look</string>
+    <string name="settings_auto_catalog_title">Automatic game list</string>
+    <string name="settings_auto_catalog_summary">Games copied into Biblioteca/roms join catalogo.json by themselves, once fully uploaded. Only this computer writes the list.</string>
+    <string name="library_system_line">%1$s · %2$s</string>
+    <string name="library_open_system">Open %1$s</string>
+    <string name="files_keep_on_computer">Keep on this computer</string>
+    <string name="files_free_cloud_only">Free up space (cloud only)</string>
+    <string name="files_free_title">Free up space?</string>
+    <string name="files_free_message">Copies the app made leave this computer. Your own files, sent from where they are, stay where they are and free no space. Nothing is deleted from the cloud.</string>
+    <string name="files_free_confirm">Free up</string>
+    <string name="files_free_blocked">%1$d file(s) are still being uploaded. Wait for the upload to finish.</string>
+    <string name="files_free_nothing">Nothing to free: these files are already only in the cloud.</string>
+    <string name="files_col_name">Name</string>
+    <string name="files_col_size">Size</string>
+    <string name="files_col_date">Modified</string>
+    <string name="files_col_status">Status</string>
+    <string name="situation_cloud_only">Only in the cloud</string>
+    <string name="situation_on_computer">On this computer</string>
+    <string name="situation_kept">Kept on this computer</string>
+    <string name="situation_downloading">Downloading</string>
+    <string name="situation_uploading">Uploading</string>
+    <string name="situation_upload_failed">Upload failed</string>
+    <string name="situation_only_here">Only on this computer</string>
     <plurals name="file_count">
         <item quantity="one">%1$d file</item>
         <item quantity="other">%1$d files</item>
@@ -144,8 +192,8 @@
 
     <!-- App lock -->
     <string name="lock_no_screen_lock">Screen lock is not available on this device. Unlocking.</string>
-    <string name="lock_prompt_title">Unlock TeleDrive</string>
-    <string name="lock_screen_title">TeleDrive is locked</string>
+    <string name="lock_prompt_title">Unlock BC Cloud</string>
+    <string name="lock_screen_title">BC Cloud is locked</string>
     <string name="lock_too_many_attempts">Too many attempts. Try again later.</string>
     <string name="lock_unlock">Unlock</string>
     <string name="session_broken_action">Sign in again</string>
@@ -174,7 +222,7 @@
     <string name="onboarding_api_id">API ID</string>
     <string name="onboarding_api_id_number">API ID must be a number</string>
     <string name="onboarding_choose_api_dev_tools">Choose &quot;API development tools&quot; and create an app. Any name works.</string>
-    <string name="onboarding_copy_api_keys">Copy the api_id and api_hash into TeleDrive.</string>
+    <string name="onboarding_copy_api_keys">Copy the api_id and api_hash into BC Cloud.</string>
     <string name="onboarding_get_api_keys">Get your API keys</string>
     <string name="onboarding_my_telegram_org">my.telegram.org</string>
     <string name="onboarding_one_time_setup_keys">One-time setup. Your keys stay on this device, encrypted.</string>
@@ -238,7 +286,7 @@
     <string name="onboarding_allow_media">Allow media access</string>
     <string name="onboarding_files_access_covers_documents">All-files access covers documents, downloads and SD card folders. Without it those folders cannot be backed up.</string>
     <string name="onboarding_storage_access">Storage access</string>
-    <string name="onboarding_teledrive_needs_media_files">TeleDrive needs your media and your files to back them up, and notifications to show transfer progress.</string>
+    <string name="onboarding_teledrive_needs_media_files">BC Cloud needs your media and your files to back them up, and notifications to show transfer progress.</string>
 
     <!-- Onboarding: drive setup -->
     <string name="onboarding_channel_files_in_channel">%1$d files in this channel</string>
@@ -362,6 +410,8 @@
     <string name="files_share_needs_local">Download these files before sharing them</string>
     <string name="files_show_in_file_manager">Show in file manager</string>
     <string name="files_sort">Sort</string>
+    <string name="files_view_list">Show as list</string>
+    <string name="files_view_grid">Show as grid</string>
     <string name="files_sort_ascending">Ascending</string>
     <string name="files_sort_backup_status">Backup status</string>
     <string name="files_sort_date_added">Date added</string>
@@ -588,7 +638,7 @@
 
     <!-- Drives and channels -->
     <string name="channels_channel_container">channel-container</string>
-    <string name="channels_create_one_teledrive_store">Create one and TeleDrive will store your files in that private channel.</string>
+    <string name="channels_create_one_teledrive_store">Create one and BC Cloud will store your files in that private channel.</string>
     <string name="channels_creates_private_channel_account">Creates a private channel on your account. The name helps you tell your drives apart.</string>
     <string name="channels_creating_drive">Creating drive</string>
     <string name="channels_delete_confirm_hint">Type %1$s to confirm</string>
@@ -853,9 +903,9 @@
     <!-- Permissions -->
     <string name="permission_all_files_rationale">Needed to back up documents, downloads and SD card folders</string>
     <string name="permission_all_files_title">All files access</string>
-    <string name="permission_battery_rationale">Keeps uploads and syncing going after you close TeleDrive</string>
+    <string name="permission_battery_rationale">Keeps uploads and syncing going after you close BC Cloud</string>
     <string name="permission_battery_title">Unrestricted battery use</string>
-    <string name="permission_missing_message">TeleDrive cannot read your %1$s without permission.</string>
+    <string name="permission_missing_message">BC Cloud cannot read your %1$s without permission.</string>
     <string name="permission_not_allowed">Not allowed \u00b7 %1$s</string>
     <string name="permission_notifications_rationale">Shows transfer and backup progress</string>
     <string name="permission_notifications_title">Notifications</string>
@@ -878,6 +928,8 @@
     <string name="picker_use_saf">Use System SAF Picker</string>
 
     <!-- About -->
+    <string name="about_based_on">Based on TeleDrive by Mahmudul Hasan Khan (DrDisagree), modified. Licensed under the Apache License 2.0.</string>
+    <string name="about_original_project">Original project</string>
     <string name="about_auto_check">Check automatically</string>
     <string name="about_auto_check_summary">Looks for a new release once a day</string>
     <string name="about_check_updates">Check for updates</string>
@@ -1005,4 +1057,199 @@
     <string name="channels_remove_picture">Remove picture</string>
     <string name="channels_updating_picture">Updating picture…</string>
     <string name="error_image_unreadable">Couldn\'t read that image</string>
+    <string name="shell_send_games">Send games</string>
+    <string name="shell_open_drive">Open %1$s</string>
+    <string name="shell_search">Search</string>
+    <string name="shell_all_library">Whole library</string>
+    <string name="shell_library_empty">No systems in the cloud yet</string>
+    <string name="shell_maker_arcade">Arcade</string>
+    <string name="shell_maker_other">Other</string>
+    <string name="shell_open_transfers">See transfers</string>
+    <string name="shell_progress">%1$s of %2$s, %3$s</string>
+    <string name="shell_eta">Done in %1$s</string>
+    <string name="overview_col_system">System</string>
+    <string name="overview_col_games">Games</string>
+    <string name="overview_col_files">Files</string>
+    <string name="overview_col_space">Space</string>
+    <string name="overview_today">Today</string>
+    <string name="overview_connection">Connection</string>
+    <string name="overview_catalog">Game list</string>
+    <string name="overview_empty">No system in the cloud yet. Copy games to Biblioteca/roms/&lt;system&gt; on the drive or use Send games.</string>
+    <string name="overview_share">%1$s takes %2$s of the space.</string>
+    <plurals name="overview_title">
+        <item quantity="one">%1$s game in the cloud, %2$s</item>
+        <item quantity="other">%1$s games in the cloud, %2$s</item>
+    </plurals>
+    <string name="ficha_empty">Pick a file in the list to see its details.</string>
+    <string name="ficha_language">Language</string>
+    <string name="ficha_portuguese">Portuguese (PT-BR)</string>
+    <string name="ficha_other_language">Original</string>
+    <string name="ficha_size">Size</string>
+    <string name="ficha_sent">Added</string>
+    <string name="ficha_file">Type</string>
+    <string name="ficha_where">Where it is</string>
+    <string name="ficha_cloud">In the cloud</string>
+    <string name="ficha_sending">Not in the cloud yet</string>
+    <string name="ficha_this_pc">On this computer</string>
+    <string name="ficha_not_here">Cloud only</string>
+    <string name="shell_keep">Keep on PC</string>
+    <string name="shell_close_transfers">Close transfers</string>
+    <string name="shell_attention">Need attention</string>
+    <string name="shell_outside_cloud">Not in cloud</string>
+    <string name="shell_portuguese">In Portuguese</string>
+    <string name="shell_on_pc">On this computer</string>
+    <string name="overview_col_pt">PT-BR</string>
+    <string name="list_outside_hint">Library files not sent yet. The BC-250 only sees what is in the cloud.</string>
+    <string name="list_portuguese_hint">Files with PT-BR or BR in the name, or inside a PT-BR folder.</string>
+    <string name="list_attention_hint">What the game list could not include, and why.</string>
+    <string name="list_col_file">File</string>
+    <string name="list_col_reason">Reason</string>
+    <string name="list_col_state">Status</string>
+    <string name="list_state_cloud">In the cloud</string>
+    <string name="list_state_waiting">Waiting to send</string>
+    <string name="list_empty">Nothing here.</string>
+    <string name="bc_no_list">No game list yet</string>
+    <string name="bc_updating">Syncing the list</string>
+    <string name="bc_ok">List up to date</string>
+    <string name="bc_sent_at">Last list written: %1$s</string>
+    <string name="bc_note">The BC-250 reads this list from the cloud.</string>
+    <string name="speed_title">Speed in the last hour</string>
+    <string name="speed_idle">Nothing moving right now.</string>
+    <string name="speed_now">Now: %1$s</string>
+    <plurals name="shell_selected">
+        <item quantity="one">%1$s selected</item>
+        <item quantity="other">%1$s selected</item>
+    </plurals>
+    <plurals name="bc_waiting">
+        <item quantity="one">%1$s file not in the list yet</item>
+        <item quantity="other">%1$s files not in the list yet</item>
+    </plurals>
+    <plurals name="bc_games">
+        <item quantity="one">The list has %1$s game</item>
+        <item quantity="other">The list has %1$s games</item>
+    </plurals>
+    <string name="overview_col_on_pc">On PC</string>
+    <string name="overview_col_last">Last sent</string>
+    <string name="overview_games_share">%1$s and %2$s hold %3$s of the games.</string>
+    <string name="overview_more_title">Other systems</string>
+    <string name="overview_more_hint">Pick a system folder on the PC to send. Nothing is sent before you choose.</string>
+    <string name="overview_choose_to_send">Choose what to send</string>
+    <string name="day_today">today, %1$s</string>
+    <string name="day_yesterday">yesterday, %1$s</string>
+    <string name="week_title">Games sent this week</string>
+    <string name="games_empty_title">%1$s is empty</string>
+    <string name="games_empty_hint">Copy the games to the %1$s folder on T: or use Send games.</string>
+    <string name="games_filter_all">All</string>
+    <string name="games_filter_sending">Sending</string>
+    <string name="games_filter_attention">Need attention</string>
+    <string name="games_col_name">Name</string>
+    <string name="games_col_date">Date</string>
+    <string name="state_cloud_only">Cloud only</string>
+    <string name="state_on_pc">On this computer</string>
+    <string name="state_sending">Sending</string>
+    <string name="state_waiting">Waiting to send</string>
+    <string name="state_attention">Needs attention</string>
+    <string name="menu_reveal">Show in %1$s</string>
+    <string name="menu_keep">Keep on this computer</string>
+    <string name="menu_free">Free up space (cloud only)</string>
+    <string name="menu_details">Details</string>
+    <string name="menu_trash">Move to Trash</string>
+    <string name="free_title">Free up space?</string>
+    <string name="free_message">The copy of %1$s leaves this computer. Nothing is deleted from the cloud and you can download it again.</string>
+    <string name="free_place">Place</string>
+    <string name="free_now">Now</string>
+    <string name="free_after">After</string>
+    <string name="free_cloud">Cloud</string>
+    <string name="free_has">Has it</string>
+    <string name="free_in_list">In the list</string>
+    <string name="free_not_in_list">Not in the list</string>
+    <string name="free_this_pc">This computer</string>
+    <string name="free_free">Freed</string>
+    <string name="ficha_in_list">In the BC-250 list</string>
+    <string name="ficha_not_in_list">Not in the BC-250 list yet</string>
+    <string name="offline_title">No connection</string>
+    <string name="offline_since">Transfers stopped at %1$s. Nothing is lost: they resume where they stopped when the internet is back.</string>
+    <string name="offline_retry">Try now</string>
+    <string name="panel_title">Transfers</string>
+    <string name="panel_pause_all">Pause all</string>
+    <string name="panel_resume_all">Resume all</string>
+    <string name="panel_collapse">Collapse</string>
+    <string name="bc_listed">%1$s of %2$s files are in the list</string>
+    <string name="attention_open_system">Open system</string>
+    <plurals name="overview_sending">
+        <item quantity="one">Sending %1$s</item>
+        <item quantity="other">Sending %1$s</item>
+    </plurals>
+    <plurals name="attention_see_all">
+        <item quantity="one">See the warning</item>
+        <item quantity="other">See all %1$s</item>
+    </plurals>
+    <plurals name="games_subtitle">
+        <item quantity="one">%1$s game, %2$s</item>
+        <item quantity="other">%1$s games, %2$s</item>
+    </plurals>
+    <plurals name="free_message_many">
+        <item quantity="one">The copy of %1$s game leaves this computer. Nothing is deleted from the cloud.</item>
+        <item quantity="other">The copies of %1$s games leave this computer. Nothing is deleted from the cloud.</item>
+    </plurals>
+    <string name="tp_col_game">Game</string>
+    <string name="tp_col_type">Type</string>
+    <string name="tp_col_progress">Progress</string>
+    <string name="tp_col_speed">Speed</string>
+    <string name="tp_col_left">Left</string>
+    <string name="tp_queue">Queued, #%1$s</string>
+    <string name="tp_failed">Stopped midway</string>
+    <string name="tp_paused">Paused</string>
+    <string name="tp_done_at">Sent %1$s</string>
+    <string name="tp_download">Download</string>
+    <string name="tp_empty">No transfers right now.</string>
+    <string name="tp_pause">Pause</string>
+    <string name="tp_resume">Resume</string>
+    <string name="tp_cancel">Cancel</string>
+    <string name="tp_retry">Send again</string>
+    <string name="list_cloud_only_hint">Games in the cloud that take no space on this computer.</string>
+    <string name="list_on_pc_hint">Games with a copy on this computer. Freeing space removes only this copy.</string>
+    <string name="attention_locate">Locate file</string>
+    <string name="attention_formats">See accepted formats</string>
+    <string name="formats_title">Accepted formats: %1$s</string>
+    <string name="formats_intro">The game list accepts files with these extensions:</string>
+    <string name="formats_unknown">The folder %1$s is not named after a known system. Use the ES-DE folder name (for example nes, snes, psx).</string>
+    <string name="collection_not_set">Choose the folder that holds your collection on this PC to see what is not in the cloud yet.</string>
+    <string name="collection_choose">Collection folder</string>
+    <string name="collection_change">Change folder</string>
+    <string name="collection_recount">Count again</string>
+    <string name="collection_counting">Counting the collection… %1$s systems so far.</string>
+    <string name="collection_unreadable">Could not read %1$s.</string>
+    <string name="collection_none_missing">Every system of the collection is in the cloud.</string>
+    <string name="collection_missing_size">%1$s games, %2$s</string>
+    <string name="collection_send">Send</string>
+    <string name="collection_send_hint">Systems of your collection not in the cloud yet. Nothing is sent until you press Send.</string>
+    <string name="collection_other_folder">Other folder…</string>
+    <string name="bc_new_appear">New ones appear on the BC-250 when the list is done.</string>
+    <plurals name="tp_more">
+        <item quantity="one">And %1$s more queued.</item>
+        <item quantity="other">And %1$s more queued.</item>
+    </plurals>
+    <plurals name="collection_missing">
+        <item quantity="one">%1$s more system not in the cloud yet</item>
+        <item quantity="other">%1$s more systems not in the cloud yet</item>
+    </plurals>
+    <string name="free_unlink_title">Stop counting as a copy?</string>
+    <string name="free_unlink_confirm">Stop counting</string>
+    <string name="free_still_used">%1$s still used</string>
+    <string name="library_upload_nothing">Nothing to send: the game library only takes games of the right system (text, images and saves stay out).</string>
+    <string name="overview_files_cell">%1$s files</string>
+    <string name="collection_no_systems">No folder in %1$s is named after a system (for example nes, snes, psx).</string>
+    <plurals name="free_originals">
+        <item quantity="one">%1$s file is your original, outside the BC Cloud folders: it stays where it is and only stops counting as a copy on this computer. This frees no space.</item>
+        <item quantity="other">%1$s files are your originals, outside the BC Cloud folders: they stay where they are and only stop counting as copies on this computer. This frees no space.</item>
+    </plurals>
+    <plurals name="overview_files_outside_list">
+        <item quantity="one">Plus %1$s file in systems the game list does not have yet.</item>
+        <item quantity="other">Plus %1$s files in systems the game list does not have yet.</item>
+    </plurals>
+    <plurals name="games_subtitle_files">
+        <item quantity="one">%1$s file, %2$s</item>
+        <item quantity="other">%1$s files, %2$s</item>
+    </plurals>
 </resources>

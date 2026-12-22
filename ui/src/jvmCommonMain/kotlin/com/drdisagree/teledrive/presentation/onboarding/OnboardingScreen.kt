@@ -1,5 +1,7 @@
 package com.drdisagree.teledrive.presentation.onboarding
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
+import com.drdisagree.teledrive.presentation.theme.AppButtonShape
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.CubicBezierEasing
@@ -605,7 +607,7 @@ private fun CredentialsStep(
     ) {
         FilledTonalButton(
             onClick = { showGuide = true },
-            shapes = ButtonDefaults.shapes()
+            shapes = AppButtonShapes
         ) {
             Icon(
                 Icons.AutoMirrored.Filled.HelpOutline,
@@ -720,7 +722,7 @@ private fun ApiGuideDialog(onDismiss: () -> Unit) {
                             Spacer(Modifier.height(10.dp))
                             FilledTonalButton(
                                 onClick = { uriHandler.openUri("https://my.telegram.org") },
-                                shapes = ButtonDefaults.shapes()
+                                shapes = AppButtonShapes
                             ) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.OpenInNew,
@@ -751,7 +753,7 @@ private fun ApiGuideDialog(onDismiss: () -> Unit) {
             FocusRingHost {
                 Button(
                     onClick = onDismiss,
-                    shapes = ButtonDefaults.shapes()
+                    shapes = AppButtonShapes
                 ) { Text(stringResource(Res.string.onboarding_got)) }
             }
         }
@@ -891,7 +893,7 @@ private fun QrStep(
         }
 
         if (canConfirmHere) {
-            TextButton(
+            TextButton(shape = AppButtonShape, 
                 onClick = { scanning = !scanning },
                 enabled = !working,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -907,7 +909,7 @@ private fun QrStep(
                 )
             }
         }
-        TextButton(
+        TextButton(shape = AppButtonShape, 
             onClick = onCancel,
             enabled = !working,
             modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -1002,7 +1004,7 @@ private fun PhoneStep(
             enabled = national.isNotBlank() && !registrationRequired,
             onAction = { onSubmit("+$callingCode$national") }
         )
-        TextButton(
+        TextButton(shape = AppButtonShape, 
             onClick = onUseQrCode,
             enabled = !working,
             modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -1278,7 +1280,7 @@ private fun CodeStep(
             enabled = code.isNotBlank(),
             onAction = { onSubmit(code) }
         )
-        TextButton(
+        TextButton(shape = AppButtonShape, 
             onClick = onResend,
             enabled = !working,
             modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -1380,7 +1382,7 @@ private fun PermissionsStep(working: Boolean, onResolved: () -> Unit) {
             Spacer(Modifier.height(4.dp))
             OutlinedButton(
                 onClick = onResolved,
-                shapes = ButtonDefaults.shapes(),
+                shapes = AppButtonShapes,
                 enabled = !working,
                 modifier = Modifier.fillMaxWidth()
             ) { Text(stringResource(Res.string.onboarding_continue_without)) }
@@ -1529,7 +1531,7 @@ private fun BigButton(
 ) {
     Button(
         onClick = onClick,
-        shapes = ButtonDefaults.shapes(),
+        shapes = AppButtonShapes,
         enabled = enabled,
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp),
         modifier = Modifier.fillMaxWidth()

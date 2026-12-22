@@ -1,5 +1,7 @@
 package com.drdisagree.teledrive.presentation.components
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
+import com.drdisagree.teledrive.presentation.theme.AppButtonShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -281,7 +283,7 @@ fun FileSystemFolderPickerDialog(
 
                     if (onUseSaf != null) {
                         Spacer(Modifier.height(8.dp))
-                        TextButton(
+                        TextButton(shape = AppButtonShape, 
                             onClick = onUseSaf,
                             modifier = Modifier.align(Alignment.End)
                         ) {
@@ -296,7 +298,7 @@ fun FileSystemFolderPickerDialog(
                 Button(
                     onClick = { onConfirm(currentPath) },
                     enabled = resultState is FolderListResult.Success,
-                    shapes = ButtonDefaults.shapes()
+                    shapes = AppButtonShapes
                 ) { Text(stringResource(Res.string.picker_select_this_folder)) }
             }
         },
@@ -304,7 +306,7 @@ fun FileSystemFolderPickerDialog(
             FocusRingHost {
                 OutlinedButton(
                     onClick = onDismiss,
-                    shapes = ButtonDefaults.shapes()
+                    shapes = AppButtonShapes
                 ) { Text(stringResource(Res.string.common_cancel)) }
             }
         }
@@ -354,7 +356,7 @@ fun FileSystemFolderPickerDialog(
                             }
                         },
                         enabled = name.isNotBlank(),
-                        shapes = ButtonDefaults.shapes()
+                        shapes = AppButtonShapes
                     ) { Text(stringResource(Res.string.common_create)) }
                 }
             },
@@ -362,7 +364,7 @@ fun FileSystemFolderPickerDialog(
                 FocusRingHost {
                     OutlinedButton(
                         onClick = { naming = false },
-                        shapes = ButtonDefaults.shapes()
+                        shapes = AppButtonShapes
                     ) { Text(stringResource(Res.string.common_cancel)) }
                 }
             }

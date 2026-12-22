@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.about_auto_check
+import com.drdisagree.teledrive.resources.about_based_on
+import com.drdisagree.teledrive.resources.about_original_project
 import com.drdisagree.teledrive.resources.about_auto_check_summary
 import com.drdisagree.teledrive.resources.about_check_updates
 import com.drdisagree.teledrive.resources.about_check_updates_summary
@@ -86,6 +88,12 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
+        Text(
+            text = stringResource(Res.string.about_based_on),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
     }
 
     SettingsSectionTitle(stringResource(Res.string.about_section_updates))
@@ -130,6 +138,14 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
                 icon = Icons.Filled.Code,
                 subtitle = stringResource(Res.string.about_source_code_summary),
                 onClick = { urlOpener.open(AppLinks.REPOSITORY) }
+            )
+        }
+        add {
+            SettingsClickRow(
+                title = stringResource(Res.string.about_original_project),
+                icon = Icons.Filled.Code,
+                subtitle = AppLinks.ORIGINAL_REPOSITORY,
+                onClick = { urlOpener.open(AppLinks.ORIGINAL_REPOSITORY) }
             )
         }
         add {

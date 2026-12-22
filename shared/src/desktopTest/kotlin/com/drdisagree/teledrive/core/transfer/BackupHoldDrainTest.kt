@@ -9,6 +9,7 @@ import com.drdisagree.teledrive.data.local.database.TeleDriveDatabase
 import com.drdisagree.teledrive.data.local.entity.TransferEntity
 import com.drdisagree.teledrive.data.remote.telegram.ManifestCodec
 import com.drdisagree.teledrive.data.repository.ActiveChannel
+import com.drdisagree.teledrive.data.repository.CountingScheduler
 import com.drdisagree.teledrive.data.repository.FakeSettings
 import com.drdisagree.teledrive.data.repository.FolderPathResolver
 import com.drdisagree.teledrive.domain.model.TransferState
@@ -18,6 +19,9 @@ import com.drdisagree.teledrive.testing.unused
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -105,6 +109,24 @@ class BackupHoldDrainTest {
         assertEquals(TransferState.QUEUED, transfers.byId("backup")!!.state)
     }
 
+    @Test
+    fun `work queued after the active slots finish does not keep the drain alive`() = runBlocking {
+        val drainer = drainer(UserPreferences(transferConcurrency = 1), charging = true)
+
+        withTimeout(20.seconds) {
+            coroutineScope {
+                val drain = async { drainer.drain(isStopped = { false }, onTerminalFailure = {}) }
+                // The active slot finds the queue empty and finishes; the parked slots are still
+                // waiting out their timeout when this upload arrives.
+                delay(1.seconds)
+                queue("late", TransferType.UPLOAD)
+                drain.await()
+            }
+        }
+
+        assertEquals(TransferState.QUEUED, transfers.byId("late")!!.state)
+    }
+
     private suspend fun queue(id: String, type: TransferType) {
         transfers.upsert(
             TransferEntity(
@@ -161,7 +183,8 @@ class BackupHoldDrainTest {
             ),
             apkIconUploader = ApkIconUploader(unused(), unused(), StreamCrypto(), unused(), unused()),
             localCopyDeleter = unused(),
-            uploadVerifier = UploadVerifier(unused(), StreamCrypto(), unused())
+            uploadVerifier = UploadVerifier(unused(), StreamCrypto(), unused()),
+            publishScheduler = CountingScheduler()
         )
         return TransferQueueDrainer(
             transferDao = transfers,

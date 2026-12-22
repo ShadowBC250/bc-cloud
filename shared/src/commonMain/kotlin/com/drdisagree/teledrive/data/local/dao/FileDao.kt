@@ -14,6 +14,9 @@ import com.drdisagree.teledrive.data.local.entity.FolderEntity
 import com.drdisagree.teledrive.data.local.entity.GalleryDayRow
 import com.drdisagree.teledrive.data.local.entity.GalleryRowEntity
 import com.drdisagree.teledrive.data.local.entity.HomeAggregates
+import com.drdisagree.teledrive.data.local.entity.LibraryFileRow
+import com.drdisagree.teledrive.data.local.entity.LibraryGameRow
+import com.drdisagree.teledrive.data.local.entity.LibrarySystemRow
 import com.drdisagree.teledrive.data.local.entity.LocalCopyRef
 import com.drdisagree.teledrive.domain.model.BackupState
 import kotlinx.coroutines.flow.Flow
@@ -116,6 +119,7 @@ interface FileDao {
     @Query(
         """SELECT * FROM files
            WHERE trashedAt IS NULL AND chatId IS :chatId AND isHidden = 0 AND isArchived = 0
+             AND name NOT LIKE '\_LEIA-ME%' ESCAPE '\' AND name <> 'catalogo.json'
            ORDER BY addedAt DESC LIMIT :limit"""
     )
     fun observeRecent(limit: Int, chatId: Long?): Flow<List<FileEntity>>
@@ -196,6 +200,97 @@ interface FileDao {
     )
     fun observeHomeAggregates(chatId: Long?): Flow<HomeAggregates>
 
+    /** Files and bytes per system folder under the root Biblioteca/roms, subfolders included, trash excluded. */
+    @Query(
+        """WITH RECURSIVE sys(id, name) AS (
+               SELECT s.id, s.name FROM folders s
+               JOIN folders r ON s.parentId = r.id
+               JOIN folders b ON r.parentId = b.id
+               WHERE r.name = 'roms' AND b.name = 'Biblioteca' AND b.parentId IS NULL
+                 AND s.trashedAt IS NULL AND r.trashedAt IS NULL AND b.trashedAt IS NULL
+                 AND s.chatId IS :chatId
+           ),
+           tree(id, sysId) AS (
+               SELECT id, id FROM sys
+               UNION ALL
+               SELECT f.id, tree.sysId FROM folders f
+               JOIN tree ON f.parentId = tree.id
+               WHERE f.trashedAt IS NULL
+           )
+           SELECT sys.id AS folderId, sys.name AS name,
+                  COUNT(files.id) AS files, COALESCE(SUM(files.sizeBytes), 0) AS bytes,
+                  COALESCE(SUM(CASE WHEN files.messageId IS NOT NULL THEN files.sizeBytes ELSE 0 END), 0) AS cloudBytes
+           FROM sys
+           LEFT JOIN tree ON tree.sysId = sys.id
+           LEFT JOIN files ON files.folderId = tree.id AND files.trashedAt IS NULL
+                AND files.name <> '_LEIA-ME.txt'
+           GROUP BY sys.id, sys.name"""
+    )
+    fun observeLibrarySystems(chatId: Long?): Flow<List<LibrarySystemRow>>
+
+    /** Every file under the root Biblioteca/roms, by system folder, trash excluded. */
+    @Query(
+        """WITH RECURSIVE sys(id, name) AS (
+               SELECT s.id, s.name FROM folders s
+               JOIN folders r ON s.parentId = r.id
+               JOIN folders b ON r.parentId = b.id
+               WHERE r.name = 'roms' AND b.name = 'Biblioteca' AND b.parentId IS NULL
+                 AND s.trashedAt IS NULL AND r.trashedAt IS NULL AND b.trashedAt IS NULL
+                 AND s.chatId IS :chatId
+           ),
+           tree(id, sysName, rel) AS (
+               SELECT id, name, '' FROM sys
+               UNION ALL
+               SELECT f.id, tree.sysName, tree.rel || f.name || '/' FROM folders f
+               JOIN tree ON f.parentId = tree.id
+               WHERE f.trashedAt IS NULL
+           )
+           SELECT tree.sysName AS system, tree.rel || files.name AS path,
+                  files.sizeBytes AS size, files.contentHash AS contentHash,
+                  files.backupState AS backupState, files.messageId AS messageId
+           FROM tree JOIN files ON files.folderId = tree.id
+           WHERE files.trashedAt IS NULL
+           ORDER BY tree.sysName, path"""
+    )
+    fun observeLibraryFiles(chatId: Long?): Flow<List<LibraryFileRow>>
+
+    /** Like [observeLibraryFiles], with the id, whether a copy is on this computer and when it came in. */
+    @Query(
+        """WITH RECURSIVE sys(id, name) AS (
+               SELECT s.id, s.name FROM folders s
+               JOIN folders r ON s.parentId = r.id
+               JOIN folders b ON r.parentId = b.id
+               WHERE r.name = 'roms' AND b.name = 'Biblioteca' AND b.parentId IS NULL
+                 AND s.trashedAt IS NULL AND r.trashedAt IS NULL AND b.trashedAt IS NULL
+                 AND s.chatId IS :chatId
+           ),
+           tree(id, sysName, rel) AS (
+               SELECT id, name, '' FROM sys
+               UNION ALL
+               SELECT f.id, tree.sysName, tree.rel || f.name || '/' FROM folders f
+               JOIN tree ON f.parentId = tree.id
+               WHERE f.trashedAt IS NULL
+           )
+           SELECT files.id AS id, tree.sysName AS system, tree.rel || files.name AS path,
+                  files.sizeBytes AS size, files.messageId AS messageId,
+                  files.backupState AS backupState,
+                  (files.localPath IS NOT NULL OR files.isAvailableOffline) AS onPc,
+                  files.addedAt AS addedAt, files.localPath AS localPath
+           FROM tree JOIN files ON files.folderId = tree.id
+           WHERE files.trashedAt IS NULL AND files.name != '_LEIA-ME.txt'
+           ORDER BY tree.sysName, path"""
+    )
+    fun observeLibraryGames(chatId: Long?): Flow<List<LibraryGameRow>>
+
+    /** The live catalog sits right inside the root Biblioteca folder. */
+    @Query(
+        """SELECT files.* FROM files JOIN folders b ON files.folderId = b.id
+           WHERE files.name = 'catalogo.json' AND b.name = 'Biblioteca' AND b.parentId IS NULL
+             AND b.trashedAt IS NULL AND files.trashedAt IS NULL AND files.chatId IS :chatId
+           ORDER BY files.modifiedAt DESC LIMIT 1"""
+    )
+    fun observeLibraryCatalogFile(chatId: Long?): Flow<FileEntity?>
+
     @Query("UPDATE files SET name = :name, modifiedAt = :modifiedAt WHERE id = :id")
     suspend fun rename(id: String, name: String, modifiedAt: Long)
 
@@ -257,6 +352,17 @@ interface FileDao {
 
     @Query("UPDATE files SET contentHash = :contentHash WHERE id = :id")
     suspend fun setContentHash(id: String, contentHash: String)
+
+    @Query("UPDATE files SET sizeBytes = :sizeBytes, contentHash = :contentHash WHERE id = :id")
+    suspend fun setSizeAndHash(id: String, sizeBytes: Long, contentHash: String?)
+
+    /** Trashed files in the channel with no caption edit queued; the caller checks each base. */
+    @Query(
+        """SELECT * FROM files
+           WHERE trashedAt IS NOT NULL AND messageId IS NOT NULL AND chatId IS NOT NULL
+             AND pendingPublish = 0"""
+    )
+    suspend fun trashedWithRemoteNotQueued(): List<FileEntity>
 
     @Query("UPDATE files SET isAvailableOffline = :available WHERE id IN (:ids)")
     suspend fun setAvailableOffline(ids: List<String>, available: Boolean)

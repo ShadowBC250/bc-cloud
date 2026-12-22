@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.components
 
+import com.drdisagree.teledrive.presentation.theme.AppButtonShapes
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -46,7 +47,7 @@ fun RenameDialog(
             FocusRingHost {
                 Button(
                     onClick = { onConfirm(value.trim()) },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = AppButtonShapes,
                     enabled = value.isNotBlank() && value.trim() != initialValue
                 ) { Text(confirmLabel) }
             }
@@ -55,7 +56,7 @@ fun RenameDialog(
             FocusRingHost {
                 OutlinedButton(
                     onClick = onDismiss,
-                    shapes = ButtonDefaults.shapes()
+                    shapes = AppButtonShapes
                 ) { Text(stringResource(Res.string.common_cancel)) }
             }
         }

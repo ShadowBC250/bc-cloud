@@ -2,6 +2,7 @@ package com.drdisagree.teledrive.presentation.transfers
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.drdisagree.teledrive.core.transfer.StreamTransferTracker
 import com.drdisagree.teledrive.domain.model.TransferSection
 import com.drdisagree.teledrive.domain.model.TransferTask
 import com.drdisagree.teledrive.domain.repository.TransferRepository
@@ -12,7 +13,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class TransfersViewModel(
-    private val transferRepository: TransferRepository
+    private val transferRepository: TransferRepository,
+    private val streamTracker: StreamTransferTracker
 ) : ViewModel() {
 
     private val rows = combine(
@@ -40,13 +42,13 @@ class TransfersViewModel(
         transferRepository.observeSectionCount(TransferSection.COMPLETED)
     ) { counts -> counts.toList() }
 
-    val uiState: StateFlow<TransfersUiState> = combine(rows, totals) { sections, counts ->
+    val uiState: StateFlow<TransfersUiState> = combine(rows, totals, streamTracker.tasks) { sections, counts, streamed ->
         TransfersUiState(
-            active = sections[0],
+            active = streamed + sections[0],
             paused = sections[1],
             failed = sections[2],
             completed = sections[3],
-            activeTotal = counts[0],
+            activeTotal = counts[0] + streamed.size,
             pausedTotal = counts[1],
             failedTotal = counts[2],
             completedTotal = counts[3],
@@ -54,11 +56,12 @@ class TransfersViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransfersUiState())
 
-    fun pause(id: String) = launch { transferRepository.pause(id) }
+    fun pause(id: String) = launch { if (!StreamTransferTracker.isStreamId(id)) transferRepository.pause(id) }
 
     fun resume(id: String) = launch { transferRepository.resume(id) }
 
-    fun cancel(id: String) = launch { transferRepository.cancel(id) }
+    /** Copies made through the drive have no queue entry to cancel; stopping the copy in Explorer does it. */
+    fun cancel(id: String) = launch { if (!StreamTransferTracker.isStreamId(id)) transferRepository.cancel(id) }
 
     fun retry(id: String) = launch { transferRepository.retry(id) }
 

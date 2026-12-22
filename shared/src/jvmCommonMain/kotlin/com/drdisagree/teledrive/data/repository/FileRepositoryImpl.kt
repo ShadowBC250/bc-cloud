@@ -484,6 +484,8 @@ class FileRepositoryImpl(
 
     override fun needsLocalCopyConsent(): Boolean = localCopyDeleter.needsUserConsent()
 
+    override fun isAppCopy(path: String): Boolean = localCopyDeleter.ownsPath(path)
+
     private suspend fun ancestorsOf(folderId: String?): List<String> {
         val chain = mutableListOf<String>()
         var cursor = folderId
@@ -768,14 +770,23 @@ class FileRepositoryImpl(
             return AppResult.Success(LocalCleanup(0, keptOffline = kept.size))
         }
 
-        val cleanup = localCopyDeleter.delete(candidates.mapNotNull { it.localPath })
-        if (cleanup.consentRequest != null) return AppResult.Success(cleanup)
+        // the user's own files (sent in place) are never deleted, only forgotten
+        val (owned, external) = candidates.partition { entity ->
+            entity.localPath?.let(localCopyDeleter::ownsPath) == true
+        }
+        external.chunked(SQL_BATCH).forEach { batch -> fileDao.clearLocalPaths(batch.map { it.id }) }
+        if (owned.isEmpty()) {
+            return AppResult.Success(LocalCleanup(0, keptOffline = kept.size, unlinkedCount = external.size))
+        }
 
-        val gone = candidates.filter { entity ->
+        val cleanup = localCopyDeleter.delete(owned.mapNotNull { it.localPath })
+        if (cleanup.consentRequest != null) return AppResult.Success(cleanup.copy(unlinkedCount = external.size))
+
+        val gone = owned.filter { entity ->
             entity.localPath?.let(localCopyDeleter::isGone) == true
         }
         gone.chunked(SQL_BATCH).forEach { batch -> fileDao.clearLocalPaths(batch.map { it.id }) }
-        return AppResult.Success(LocalCleanup(gone.size, keptOffline = kept.size))
+        return AppResult.Success(LocalCleanup(gone.size, keptOffline = kept.size, unlinkedCount = external.size))
     }
 
     companion object {

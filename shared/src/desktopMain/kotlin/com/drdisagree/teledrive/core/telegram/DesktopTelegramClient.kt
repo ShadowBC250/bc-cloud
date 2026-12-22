@@ -1118,6 +1118,17 @@ class DesktopTelegramClient(
         send(TdApi.OptimizeStorage(0, 0, 0, 0, null, null, null, false, 0))
     }
 
+    override suspend fun trimDownloadedFiles(maxBytes: Long) {
+        if (client == null) return
+        // Only the size limit matters: age and count limits are set beyond reach.
+        send(
+            TdApi.OptimizeStorage(
+                maxBytes, TRIM_NO_TTL, Int.MAX_VALUE, TRIM_IMMUNITY_SECONDS,
+                null, null, null, false, 0
+            )
+        )
+    }
+
     override suspend fun deleteLocalCopy(remoteFileId: String) {
         send(TdApi.DeleteFile(remoteFile(remoteFileId).id))
     }
@@ -1369,6 +1380,8 @@ class DesktopTelegramClient(
     companion object {
         private const val TAG = "DesktopTelegramClient"
         private const val CLIENT_WAIT_LIMIT_MS = 5_000
+        private const val TRIM_NO_TTL = Int.MAX_VALUE
+        private const val TRIM_IMMUNITY_SECONDS = 60
         private const val REQUEST_TIMEOUT_MS = 45_000L
         private const val PROXY_TEST_DC = 2
         private const val PROXY_NEEDS_CLIENT_CODE = 401

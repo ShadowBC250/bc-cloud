@@ -41,7 +41,7 @@ class PartedMediaByteSource(
         if (toRead <= 0) return ByteArray(0)
 
         val active = openPart(part)
-        preloadNext(part, within)
+        preloadNext(part, within, active.fileId)
         return if (encrypted) {
             readEncrypted(active, within, toRead)
         } else {
@@ -115,11 +115,16 @@ class PartedMediaByteSource(
         return OpenPart(part, index, info.fileId, info.sizeBytes, salt).also { open = it }
     }
 
-    private suspend fun preloadNext(part: MediaPart, within: Long) {
+    private suspend fun preloadNext(part: MediaPart, within: Long, activeFileId: Int) {
         val nextIndex = parts.indexOf(part) + 1
         val next = parts.getOrNull(nextIndex) ?: return
         if (preloaded == nextIndex) return
         if (part.plainSize - within > PRELOAD_MARGIN) return
+        // Both downloads run at the same priority, so starting the next part early starves the
+        // tail of the current one until the next is nearly done, and a read waiting on that tail
+        // times out. Preload only once the current part is complete.
+        val active = runCatching { telegramClient.getFileInfo(activeFileId) }.getOrNull()
+        if (active == null || !active.isDownloadingCompleted) return
 
         val remoteFileId = next.remoteFileId
         runCatching {

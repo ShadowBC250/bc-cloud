@@ -1,5 +1,18 @@
 package com.drdisagree.teledrive.presentation
 
+import com.drdisagree.teledrive.presentation.shell.TransfersPanelList
+import androidx.compose.foundation.layout.Column
+import com.drdisagree.teledrive.presentation.shell.TransfersPanelHeader
+import com.drdisagree.teledrive.presentation.shell.LocalShellActions
+import com.drdisagree.teledrive.presentation.shell.ShellActions
+import com.drdisagree.teledrive.presentation.shell.SelectionBridge
+import com.drdisagree.teledrive.presentation.shell.SpeedHistory
+import com.drdisagree.teledrive.presentation.shell.LibraryView
+import com.drdisagree.teledrive.presentation.collection.CollectionType
+import com.drdisagree.teledrive.presentation.transfers.TransfersScreen
+import org.koin.compose.koinInject
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -73,6 +86,13 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.drdisagree.teledrive.presentation.platform.LocalLibraryDrive
+import com.drdisagree.teledrive.presentation.home.LocalFicharioWindow
+import com.drdisagree.teledrive.presentation.shell.FicharioShell
+import com.drdisagree.teledrive.presentation.shell.ShellPlace
+import com.drdisagree.teledrive.presentation.shell.ShellViewModel
+import com.drdisagree.teledrive.presentation.transfers.TransfersViewModel
 import androidx.window.core.layout.WindowSizeClass
 import com.drdisagree.teledrive.core.common.NotificationDestinations
 import com.drdisagree.teledrive.core.files.PendingShare
@@ -287,36 +307,14 @@ private fun MainScaffold(
         onDestinationHandled()
     }
 
-    if (useRail && isTopLevel) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-        ) {
-            NavigationRail(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier.enterFromSideOnly()
-            ) {
-                TopLevelDestination.entries.forEach { destination ->
-                    val selected =
-                        currentDestination.belongsTo(destination, useRail)
-                    NavigationRailItem(
-                        selected = selected,
-                        onClick = {
-                            if (currentDestination?.hasRoute(destination.route::class) != true) {
-                                navigateTopLevel(navController, destination)
-                            }
-                        },
-                        icon = {
-                            Icon(
-                                if (selected) destination.selectedIcon else destination.icon,
-                                contentDescription = stringResource(destination.labelRes)
-                            )
-                        },
-                        label = { Text(stringResource(destination.labelRes)) }
-                    )
-                }
-            }
+    val inShell = useRail && (
+        currentDestination?.let { destination ->
+            !destination.hasRoute(Route.Onboarding::class) && !destination.hasRoute(Route.Preview::class)
+        } ?: onboardingComplete
+    )
+    if (inShell) {
+        FicharioFrame(navController, currentDestination) {
+            CompositionLocalProvider(LocalFicharioWindow provides true) {
             AppNavHost(
                 navController = navController,
                 startDestination = startDestination,
@@ -325,6 +323,7 @@ private fun MainScaffold(
                     .consumeWindowInsets(WindowInsets.systemBars.only(WindowInsetsSides.Start)),
                 verticalTabMotion = true
             )
+            }
         }
     } else {
         Box(
@@ -367,6 +366,155 @@ private fun MainScaffold(
                 )
             }
         }
+    }
+}
+
+/** The wide window: command strip, system tree, screen and transfers strip (BC Cloud "Fichário"). */
+@Composable
+private fun FicharioFrame(
+    navController: NavHostController,
+    currentDestination: NavDestination?,
+    content: @Composable () -> Unit
+) {
+    val shell: ShellViewModel = koinViewModel()
+    val transfersViewModel: TransfersViewModel = koinViewModel()
+    val library by shell.library.collectAsStateWithLifecycle()
+    val romsFolderId by shell.romsFolderId.collectAsStateWithLifecycle()
+    val transfers by shell.transfers.collectAsStateWithLifecycle()
+    val views by shell.views.collectAsStateWithLifecycle()
+    val offlineSince by shell.offlineSince.collectAsStateWithLifecycle()
+    val selectionBridge = koinInject<SelectionBridge>()
+    val selection by selectionBridge.commands.collectAsStateWithLifecycle()
+    val speedHistory = koinInject<SpeedHistory>()
+    val currentSpeed by rememberUpdatedState(transfers.bytesPerSecond)
+    LaunchedEffect(speedHistory) {
+        while (true) {
+            speedHistory.add(currentSpeed)
+            delay(SpeedHistory.STEP_MS)
+        }
+    }
+    var transfersOpen by rememberSaveable { mutableStateOf(false) }
+    // any move to another screen closes the panel, so it never hides where the click went
+    val openEntryId = navController.currentBackStackEntry?.id
+    androidx.compose.runtime.LaunchedEffect(openEntryId) { transfersOpen = false }
+    val drive = LocalLibraryDrive.current
+    val filesFolderId = if (currentDestination?.hasRoute(Route.Files::class) == true) {
+        navController.currentBackStackEntry?.let { entry ->
+            runCatching { entry.toRoute<Route.Files>().folderId }.getOrNull()
+        }
+    } else {
+        null
+    }
+    val isSystem = filesFolderId != null && library.systems.any { it.folderId == filesFolderId }
+    val entry = navController.currentBackStackEntry
+    val selectedView = if (currentDestination?.hasRoute(Route.LibraryList::class) == true) {
+        entry?.let { runCatching { LibraryView.valueOf(it.toRoute<Route.LibraryList>().view) }.getOrNull() }
+    } else {
+        null
+    }
+    val collection = if (currentDestination?.hasRoute(Route.Collection::class) == true) {
+        entry?.let { runCatching { it.toRoute<Route.Collection>().type }.getOrNull() }
+    } else {
+        null
+    }
+    val place = when {
+        currentDestination == null -> ShellPlace.OTHER
+        currentDestination.hasRoute(Route.Home::class) -> ShellPlace.LIBRARY
+        selectedView != null -> ShellPlace.VIEW
+        collection == CollectionType.FAVORITES.name -> ShellPlace.FAVORITES
+        collection == CollectionType.AVAILABLE_OFFLINE.name -> ShellPlace.ON_PC
+        isSystem -> ShellPlace.SYSTEM
+        currentDestination.hasRoute(Route.Files::class) && filesFolderId == null -> ShellPlace.FILES
+        currentDestination.belongsTo(TopLevelDestination.GALLERY, rail = true) -> ShellPlace.GALLERY
+        currentDestination.hasRoute(Route.Trash::class) -> ShellPlace.TRASH
+        currentDestination.hasRoute(Route.Transfers::class) -> ShellPlace.TRANSFERS
+        currentDestination.belongsTo(TopLevelDestination.SETTINGS, rail = true) -> ShellPlace.SETTINGS
+        else -> ShellPlace.OTHER
+    }
+    val actions = remember(navController, romsFolderId) {
+        ShellActions(
+            // without a known destination nothing is sent: never to the root, never loose into roms
+            sendGames = { folderId ->
+                when {
+                    folderId != null -> navigateFromShell(navController, Route.Files(folderId, pickUpload = true))
+                    romsFolderId != null -> navigateFromShell(navController, Route.Files(romsFolderId, pickFolder = true))
+                }
+            },
+            chooseSystemToSend = {
+                romsFolderId?.let { navigateFromShell(navController, Route.Files(it, pickFolder = true)) }
+            },
+            openView = { view -> navigateFromShell(navController, Route.LibraryList(view.name)) },
+            openSystem = { folderId -> navigateFromShell(navController, Route.Files(folderId)) },
+            sendFolder = { path ->
+                romsFolderId?.let { navigateFromShell(navController, Route.Files(it, uploadPath = path)) }
+            }
+        )
+    }
+    FicharioShell(
+        library = library,
+        transfers = transfers,
+        place = place,
+        selectedFolderId = filesFolderId,
+        driveLabel = drive?.label,
+        onLibrary = { transfersOpen = false; navigateShellHome(navController) },
+        onSystem = { folderId -> navigateFromShell(navController, Route.Files(folderId)) },
+        onFiles = { navigateFromShell(navController, TopLevelDestination.FILES.route) },
+        onGallery = { navigateFromShell(navController, TopLevelDestination.GALLERY.route) },
+        onTrash = { navigateFromShell(navController, Route.Trash) },
+        onSettings = { navigateFromShell(navController, TopLevelDestination.SETTINGS.route) },
+        onTransfers = { transfersOpen = !transfersOpen },
+        onSendGames = {
+            // inside a system: pick its games; anywhere else: pick whole system folders for roms
+            if (isSystem) actions.sendGames(filesFolderId) else actions.chooseSystemToSend()
+        },
+        onOpenDrive = { drive?.open() },
+        onSearch = { navigateFromShell(navController, Route.Search) },
+        selection = selection,
+        views = views,
+        selectedView = selectedView,
+        onView = { view -> navigateFromShell(navController, Route.LibraryList(view.name)) },
+        onFavorites = { navigateFromShell(navController, Route.Collection(CollectionType.FAVORITES.name)) },
+        onOnPc = { navigateFromShell(navController, Route.Collection(CollectionType.AVAILABLE_OFFLINE.name)) },
+        transfersPanel = if (transfersOpen) {
+            {
+                val speed by speedHistory.samples.collectAsStateWithLifecycle()
+                Column {
+                    TransfersPanelHeader(
+                        transfers = transfers,
+                        speed = speed,
+                        onPauseAll = transfersViewModel::pauseAll,
+                        onResumeAll = transfersViewModel::resumeAll,
+                        onCollapse = { transfersOpen = false }
+                    )
+                    TransfersPanelList()
+                }
+            }
+        } else {
+            null
+        },
+        offlineSince = offlineSince,
+        onRetryConnection = shell::retryConnection,
+        content = { CompositionLocalProvider(LocalShellActions provides actions) { content() } }
+    )
+}
+
+/**
+ * Tree and strip jumps start over from Início so Back never walks through old tree clicks. Nothing
+ * is saved or restored: "Arquivos" must open Arquivos, not the system that was open before.
+ */
+internal fun navigateFromShell(navController: NavHostController, route: Route) {
+    if (!navController.isReadyForNavigation) return
+    navController.navigate(route) {
+        popUpTo(Route.Home)
+        launchSingleTop = true
+    }
+}
+
+/** "Toda a biblioteca": back to Início itself, whatever was open. */
+internal fun navigateShellHome(navController: NavHostController) {
+    if (!navController.isReadyForNavigation) return
+    if (!navController.popBackStack(Route.Home, inclusive = false)) {
+        navController.navigate(Route.Home) { launchSingleTop = true }
     }
 }
 

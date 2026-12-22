@@ -124,6 +124,12 @@ interface TelegramClient {
 
     suspend fun clearDownloadedFiles()
 
+    /**
+     * Deletes the least recently used downloaded files until the download cache is at most
+     * [maxBytes]. Files created in the last minute are kept, so active streams are not cut.
+     */
+    suspend fun trimDownloadedFiles(maxBytes: Long) {}
+
     suspend fun deleteLocalCopy(remoteFileId: String)
 
     fun fileUpdates(fileId: Int): Flow<TelegramFileInfo>
