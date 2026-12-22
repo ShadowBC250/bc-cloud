@@ -9,6 +9,7 @@ import com.drdisagree.teledrive.core.telegram.TelegramException
 import com.drdisagree.teledrive.core.telegram.TelegramLimits
 import com.drdisagree.teledrive.core.transfer.BackupSessionTracker
 import com.drdisagree.teledrive.core.transfer.FileParts
+import com.drdisagree.teledrive.core.transfer.StreamTransferTracker
 import com.drdisagree.teledrive.core.transfer.TransferScheduler
 import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.dao.TransferDao
@@ -23,6 +24,8 @@ import com.drdisagree.teledrive.domain.repository.SettingsRepository
 import com.drdisagree.teledrive.domain.repository.TransferRepository
 import com.drdisagree.teledrive.domain.usecase.ValidateUploadUseCase
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -38,7 +41,8 @@ class TransferRepositoryImpl(
     private val settingsRepository: SettingsRepository,
     private val validateUpload: ValidateUploadUseCase,
     private val storageInspector: StorageInspector,
-    private val backupSessionTracker: BackupSessionTracker
+    private val backupSessionTracker: BackupSessionTracker,
+    private val streams: StreamTransferTracker = StreamTransferTracker()
 ) : TransferRepository {
 
     private val enqueueLock = Mutex()
@@ -60,9 +64,14 @@ class TransferRepositoryImpl(
         TransferSection.COMPLETED -> transferDao.observeCountByState(TransferState.COMPLETED)
     }
 
-    override fun observeActiveCount(): Flow<Int> = transferDao.observeActiveCount()
+    // A large copy through the drive counts too: it must show, and must keep the app running.
+    override fun observeActiveCount(): Flow<Int> =
+        combine(transferDao.observeActiveCount(), streams.tasks) { queued, streamed -> queued + streamed.size }
+            .distinctUntilChanged()
 
-    override fun observeTotals() = transferDao.observeTotals()
+    override fun observeTotals() =
+        combine(transferDao.observeTotals(), streams.tasks) { queue, streamed -> queue.plus(streamed) }
+            .distinctUntilChanged()
 
     override fun observeActiveForFile(fileId: String): Flow<TransferTask?> =
         transferDao.observeActiveForFile(fileId).map { it?.toDomain() }

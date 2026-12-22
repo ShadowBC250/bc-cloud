@@ -277,7 +277,10 @@ compose.desktop {
     application {
         mainClass = "com.drdisagree.teledrive.desktop.MainKt"
         // jfuse calls WinFsp/libfuse through the Foreign Function & Memory API.
-        jvmArgs += listOf("--enable-native-access=ALL-UNNAMED")
+        jvmArgs += listOf(
+            "--enable-native-access=ALL-UNNAMED",
+            "-XX:G1PeriodicGCInterval=60000" // give memory back between large uploads
+        )
         providers.gradleProperty("desktopJavaHome").orNull?.let { javaHome = it }
 
         nativeDistributions {

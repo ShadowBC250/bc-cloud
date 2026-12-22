@@ -13,4 +13,12 @@ data class TransferTotals(
     val smallLastMinute: Long = 0
 ) {
     val speed: Long get() = if (bytesPerSecond > 0) bytesPerSecond else smallLastMinute / 60
+
+    /** Adds what the virtual drive moves in parts, which never enters the queue. */
+    fun plus(streams: List<TransferTask>): TransferTotals = if (streams.isEmpty()) this else copy(
+        active = active + streams.size,
+        totalBytes = totalBytes + streams.sumOf { it.sizeBytes },
+        doneBytes = doneBytes + streams.sumOf { it.transferredBytes.coerceAtMost(it.sizeBytes) },
+        bytesPerSecond = bytesPerSecond + streams.sumOf { it.speedBytesPerSecond }
+    )
 }

@@ -75,6 +75,7 @@ class StreamTransferTracker(private val clock: () -> Long = System::currentTimeM
     }
 
     /** Current entries, with speeds measured since the last call. Idle reads are dropped. */
+    @Synchronized
     fun snapshot(): List<TransferTask> {
         val now = clock()
         val result = ArrayList<TransferTask>()

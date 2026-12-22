@@ -87,6 +87,8 @@ object CatalogJson {
                     })
                 }
             })
+            // What the emulator opens, when the game has several files: the scanner puts it first.
+            if (!item.isFolder && cloudPaths.size > 1) put("abrir", cloudPaths.first())
             put("tamanho_total", item.size)
             put("adicionado", now)
         }

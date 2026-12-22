@@ -1,6 +1,7 @@
 package com.drdisagree.teledrive.core.transfer
 
 import com.drdisagree.teledrive.domain.model.TransferState
+import com.drdisagree.teledrive.domain.model.TransferTotals
 import com.drdisagree.teledrive.domain.model.TransferType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -80,5 +81,18 @@ class StreamTransferTrackerTest {
         assertEquals(1, tracker.snapshot().size)
         now += 4_000
         assertNull(tracker.snapshot().firstOrNull())
+    }
+
+    @Test
+    fun `a large copy counts in the totals of the queue`() {
+        tracker.uploadStarted("f1", "Game.rvz", now, 0, 1_000)
+        tracker.snapshot()
+        now += 1_000
+        tracker.uploadProgress("f1", 400)
+        val alone = TransferTotals().plus(tracker.snapshot())
+        assertEquals(TransferTotals(active = 1, totalBytes = 1_000, doneBytes = 400, bytesPerSecond = 400), alone)
+        val queue = TransferTotals(active = 2, totalBytes = 50, doneBytes = 10, bytesPerSecond = 5)
+        assertEquals(TransferTotals(3, 1_050, 410, 405), queue.plus(tracker.snapshot()))
+        assertEquals(queue, queue.plus(emptyList()))
     }
 }
