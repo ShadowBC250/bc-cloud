@@ -1224,4 +1224,13 @@
     <string name="settings_share_debug_log">分享日志</string>
     <string name="settings_share_debug_log_subtitle">发送调试日志，以便附加到错误报告</string>
     <string name="settings_debug_log_empty">尚无日志记录。请先重现问题，然后分享日志。</string>
+    <string name="set_missing">缺少</string>
+    <string name="set_progress">完整合集：%1$s / %2$s</string>
+    <string name="set_all">所有地区</string>
+    <string name="set_usa">美国</string>
+    <string name="set_europe">欧洲</string>
+    <string name="set_japan">日本</string>
+    <string name="set_copy">复制列表</string>
+    <string name="set_complete">您已拥有此列表中的所有游戏。</string>
+    <string name="set_note">来自公开 No-Intro 和 Redump 列表（%1$s）的官方游戏，按名称比较。仅供参考，不会下载任何内容。</string>
 </resources>

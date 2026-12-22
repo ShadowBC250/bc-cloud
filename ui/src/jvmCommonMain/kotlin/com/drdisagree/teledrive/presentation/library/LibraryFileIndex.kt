@@ -107,8 +107,9 @@ class LibraryFileIndex(
             .mapLatest { key ->
                 key ?: return@mapLatest null
                 listedCache?.takeIf { it.first == key }?.let { return@mapLatest it.second }
-                val text = (fileRepository.readNote(key.first) as? AppResult.Success)?.value
-                    ?: return@mapLatest null
+                val text = LibrarySummarySource.untilRead {
+                    (fileRepository.readNote(key.first) as? AppResult.Success)?.value
+                }
                 runCatching {
                     val root = Json.parseToJsonElement(text).jsonObject
                     CatalogJson.games(root).flatMap(CatalogJson::paths).map(::normalize).toSet()

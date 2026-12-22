@@ -1252,4 +1252,13 @@
     <string name="situation_uploading">Subiendo</string>
     <string name="situation_upload_failed">Error al subir</string>
     <string name="situation_only_here">Solo en este equipo</string>
+    <string name="set_missing">Faltan</string>
+    <string name="set_progress">Set completo: %1$s de %2$s</string>
+    <string name="set_all">Todas las regiones</string>
+    <string name="set_usa">Estados Unidos</string>
+    <string name="set_europe">Europa</string>
+    <string name="set_japan">Japón</string>
+    <string name="set_copy">Copiar lista</string>
+    <string name="set_complete">Tienes todos los juegos de esta lista.</string>
+    <string name="set_note">Juegos oficiales de las listas públicas No-Intro y Redump (%1$s), comparados por nombre. Solo informa; no se descarga nada.</string>
 </resources>

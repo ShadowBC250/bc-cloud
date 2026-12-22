@@ -1310,4 +1310,13 @@
     <string name="settings_share_debug_log">Поделиться журналом</string>
     <string name="settings_share_debug_log_subtitle">Отправить журнал отладки, чтобы приложить его к отчёту об ошибке</string>
     <string name="settings_debug_log_empty">Пока ничего не записано. Воспроизведите проблему, затем поделитесь журналом.</string>
+    <string name="set_missing">Не хватает</string>
+    <string name="set_progress">Полный набор: %1$s из %2$s</string>
+    <string name="set_all">Все регионы</string>
+    <string name="set_usa">США</string>
+    <string name="set_europe">Европа</string>
+    <string name="set_japan">Япония</string>
+    <string name="set_copy">Копировать список</string>
+    <string name="set_complete">У вас есть все игры из этого списка.</string>
+    <string name="set_note">Официальные игры из открытых списков No-Intro и Redump (%1$s), сравнение по названию. Только для справки; ничего не скачивается.</string>
 </resources>

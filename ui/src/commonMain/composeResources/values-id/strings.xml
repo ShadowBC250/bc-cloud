@@ -1242,4 +1242,13 @@
     <string name="home_encrypted_title">File terenkripsi ditemukan</string>
     <string name="home_encrypted_open_settings">Buka pengaturan</string>
     <string name="home_encrypted_later">Nanti</string>
+    <string name="set_missing">Belum ada</string>
+    <string name="set_progress">Set lengkap: %1$s dari %2$s</string>
+    <string name="set_all">Semua wilayah</string>
+    <string name="set_usa">Amerika Serikat</string>
+    <string name="set_europe">Eropa</string>
+    <string name="set_japan">Jepang</string>
+    <string name="set_copy">Salin daftar</string>
+    <string name="set_complete">Anda memiliki semua game di daftar ini.</string>
+    <string name="set_note">Game resmi dari daftar publik No-Intro dan Redump (%1$s), dibandingkan berdasarkan nama. Hanya informasi; tidak ada yang diunduh.</string>
 </resources>

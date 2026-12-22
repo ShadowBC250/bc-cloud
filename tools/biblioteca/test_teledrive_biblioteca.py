@@ -201,6 +201,14 @@ class Lote(Base):
         self.assertEqual(j["arquivos"][0]["caminho"], "roms/snes/PT-BR/Jogo (BR).sfc")
         self.assertEqual(j["idioma"], "pt-BR")
 
+    def test_original_e_traducao_com_o_mesmo_nome_sobem_os_dois(self):
+        self.jogo("Nintendo", "Super Nintendo", "Jogo (USA).smc", conteudo=b"a" * 2000)
+        self.jogo("Nintendo", "Super Nintendo", "PT-BR/Jogo (USA).zip", conteudo=b"b" * 2500)
+        self.lote("--sem-capa")
+        jogos = {j["arquivos"][0]["caminho"]: j["idioma"] for j in self.catalogo()}
+        self.assertEqual(jogos, {"roms/snes/Jogo (USA).smc": None, "roms/snes/PT-BR/Jogo (USA).zip": "pt-BR"})
+        self.assertEqual(len(set(self.ids())), 2)
+
     def test_pasta_so_com_opcao(self):
         self.jogo("Sony", "PlayStation 3", "X.ps3dir/PS3_GAME/a.bin", tam=3000)
         self.jogo("Sony", "PlayStation 3", "Solta/b.bin", tam=3000)

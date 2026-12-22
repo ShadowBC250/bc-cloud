@@ -96,7 +96,7 @@ data class BcStatus(
             status: LibraryCatalogStatus,
             listTime: Long?
         ): BcStatus = BcStatus(
-            listGames = listTime?.let { library.systems.sumOf { it.games ?: 0 } },
+            listGames = listTime?.let { library.systems.mapNotNull { it.games }.takeIf { it.isNotEmpty() }?.sum() },
             listTime = listTime,
             updating = status.updating,
             waiting = counts.outsideCloudTotal + status.pending,

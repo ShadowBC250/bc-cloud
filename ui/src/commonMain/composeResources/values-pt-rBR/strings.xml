@@ -1252,4 +1252,13 @@
     <string name="settings_share_debug_log">Compartilhar registro</string>
     <string name="settings_share_debug_log_subtitle">Envie o registro de depuração para anexar a um relato de erro</string>
     <string name="settings_debug_log_empty">Nada registrado ainda. Reproduza o problema e depois compartilhe o registro.</string>
+    <string name="set_missing">Faltam</string>
+    <string name="set_progress">Set completo: %1$s de %2$s</string>
+    <string name="set_all">Todas as regiões</string>
+    <string name="set_usa">Estados Unidos</string>
+    <string name="set_europe">Europa</string>
+    <string name="set_japan">Japão</string>
+    <string name="set_copy">Copiar lista</string>
+    <string name="set_complete">Você tem todos os jogos desta lista.</string>
+    <string name="set_note">Jogos oficiais das listas públicas No-Intro e Redump (%1$s), comparados pelo nome. Só informa; nada é baixado.</string>
 </resources>

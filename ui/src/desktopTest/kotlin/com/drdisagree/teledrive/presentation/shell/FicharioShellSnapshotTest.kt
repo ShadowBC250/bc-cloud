@@ -145,6 +145,16 @@ class FicharioShellSnapshotTest {
     }
 
     @Test
+    fun missingGames() = snap("set-completo-claro", dark = false, ShellPlace.SYSTEM, ShellTransfers()) {
+        val set = com.drdisagree.teledrive.core.library.GameSets.of("nes")!!
+        SystemGamesBody(
+            library.systems.first(), nesGames, emptySet(), { _, _ -> }, { _, _ -> },
+            setStatus = com.drdisagree.teledrive.presentation.library.SetStatus(set, set.games.filterIndexed { i, _ -> i % 3 == 0 }.toSet()),
+            initialMissing = true
+        )
+    }
+
+    @Test
     fun freeDialog() = snap("liberar-espaco-claro", dark = false, ShellPlace.SYSTEM, ShellTransfers()) {
         SystemGamesBody(library.systems.first(), nesGames, setOf("n0"), { _, _ -> }, { _, _ -> })
         FreeSpaceDialog(listOf(nesGames.first()), onConfirm = {}, onDismiss = {})

@@ -879,9 +879,11 @@ def varrer_sistema(pasta: Path, sistema: str | None) -> dict:
             continue
         itens.append(novo(d, arquivos, "pasta", [] if d.suffix.lower() in EXT_PASTA else ["pasta"]))
 
-    repetidos: dict[str, list[dict]] = {}
+    # O original e a traducao em PT-BR/ com o mesmo nome sao dois jogos: cada um tem a sua pasta na nuvem.
+    repetidos: dict[tuple, list[dict]] = {}
     for it in itens:
-        repetidos.setdefault(slug(it["nome"]), []).append(it)
+        traducao = norm(it["relativo"].split("/")[0]) in PASTAS_CONTAINER
+        repetidos.setdefault((slug(it["nome"]), traducao), []).append(it)
     for grupo in repetidos.values():
         if len(grupo) > 1:
             for it in grupo:
@@ -1515,6 +1517,9 @@ def relatorio_final(rel: dict, simular: bool, saida: Saida, estado):
 
 
 def main(argv=None) -> int:
+    for fluxo in (sys.stdout, sys.stderr):  # um nome com letra fora da pagina de codigo nao derruba o lote
+        if hasattr(fluxo, "reconfigure"):
+            fluxo.reconfigure(errors="replace")
     p = argparse.ArgumentParser(description="Biblioteca de jogos na nuvem do TeleDrive")
     p.add_argument("--nuvem", type=Path, default=nuvem_padrao(),
                    help="pasta Biblioteca dentro do drive montado (padrao: %(default)s)")

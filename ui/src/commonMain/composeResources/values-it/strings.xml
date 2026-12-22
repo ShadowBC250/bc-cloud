@@ -1252,5 +1252,14 @@
     <string name="situation_uploading">Caricamento in corso</string>
     <string name="situation_upload_failed">Caricamento non riuscito</string>
     <string name="situation_only_here">Solo su questo computer</string>
+    <string name="set_missing">Mancanti</string>
+    <string name="set_progress">Set completo: %1$s di %2$s</string>
+    <string name="set_all">Tutte le regioni</string>
+    <string name="set_usa">Stati Uniti</string>
+    <string name="set_europe">Europa</string>
+    <string name="set_japan">Giappone</string>
+    <string name="set_copy">Copia elenco</string>
+    <string name="set_complete">Hai tutti i giochi di questo elenco.</string>
+    <string name="set_note">Giochi ufficiali degli elenchi pubblici No-Intro e Redump (%1$s), confrontati per nome. Solo informativo; non viene scaricato nulla.</string>
 </resources>
 	

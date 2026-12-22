@@ -46,8 +46,10 @@ class LibrarySummarySource(
             .mapLatest { key ->
                 key ?: return@mapLatest null
                 catalogCache?.takeIf { it.first == key }?.let { return@mapLatest it.second }
-                val text = (fileRepository.readNote(key.first) as? AppResult.Success)?.value
-                text?.let(LibraryCatalog::parse)?.also { catalogCache = key to it }
+                // Right after start Telegram may still be connecting: keep trying, a newer list cancels it.
+                untilRead {
+                    (fileRepository.readNote(key.first) as? AppResult.Success)?.value?.let(LibraryCatalog::parse)
+                }.also { catalogCache = key to it }
             }
             .onStart { emit(catalogCache?.second) }
     }
@@ -71,10 +73,21 @@ class LibrarySummarySource(
         fileDao.observeLibraryCatalogFile(chatId).map { it?.modifiedAt }
     }.distinctUntilChanged()
 
-    private companion object {
-        const val THROTTLE_MS = 500L
+    internal companion object {
+        private const val THROTTLE_MS = 500L
+        private const val FIRST_RETRY_MS = 1_000L
+        private const val MAX_RETRY_MS = 30_000L
+
+        suspend fun <T : Any> untilRead(read: suspend () -> T?): T {
+            var wait = FIRST_RETRY_MS
+            while (true) {
+                read()?.let { return it }
+                kotlinx.coroutines.delay(wait)
+                wait = (wait * 2).coerceAtMost(MAX_RETRY_MS)
+            }
+        }
 
         /** Shared by every screen: the catalog is one file, read once per change. */
-        @Volatile var catalogCache: Pair<Triple<String, Long, Long>, LibraryCatalog>? = null
+        @Volatile private var catalogCache: Pair<Triple<String, Long, Long>, LibraryCatalog>? = null
     }
 }

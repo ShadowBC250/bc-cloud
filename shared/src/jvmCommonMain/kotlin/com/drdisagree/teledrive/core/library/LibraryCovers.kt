@@ -138,7 +138,9 @@ class LibretroCovers(
         private val ROMANS = mapOf("ii" to "2", "iii" to "3", "iv" to "4", "v" to "5", "vi" to "6", "vii" to "7", "viii" to "8", "ix" to "9")
 
         /** `chave_titulo`: the title without tags, articles, accents and punctuation. */
-        fun titleKey(name: String): String {
+        fun titleKey(name: String): String = titleWords(name).joinToString("")
+
+        fun titleWords(name: String): List<String> {
             val cut = Regex("(?U)\\s*[\\(\\[].*$").replace(name, "")
             val decomposed = Normalizer.normalize(cut, Normalizer.Form.NFKD)
             val text = decomposed.filter { Character.getType(it) != Character.NON_SPACING_MARK.toInt() }
@@ -148,7 +150,7 @@ class LibretroCovers(
             if (words.size > 1) {
                 words = if (words.first() == "a") words.drop(1) else if (words.last() == "a") words.dropLast(1) else words
             }
-            return words.joinToString("")
+            return words
         }
 
         /** Python's `urllib.parse.quote`: everything but letters, digits and `_.-~/` is escaped. */

@@ -1252,4 +1252,13 @@
         <item quantity="one">%1$s file, %2$s</item>
         <item quantity="other">%1$s files, %2$s</item>
     </plurals>
+    <string name="set_missing">Missing</string>
+    <string name="set_progress">Full set: %1$s of %2$s</string>
+    <string name="set_all">All regions</string>
+    <string name="set_usa">USA</string>
+    <string name="set_europe">Europe</string>
+    <string name="set_japan">Japan</string>
+    <string name="set_copy">Copy list</string>
+    <string name="set_complete">You have every game on this list.</string>
+    <string name="set_note">Official games in the public No-Intro/Redump lists (%1$s), compared by name. This only informs; nothing is downloaded.</string>
 </resources>

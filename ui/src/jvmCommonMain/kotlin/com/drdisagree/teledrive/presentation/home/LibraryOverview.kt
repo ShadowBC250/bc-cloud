@@ -119,8 +119,10 @@ internal fun LibraryOverview(
 @Composable
 private fun OverviewHeader(library: LibrarySummary) {
     // games come from the list; systems the list does not have yet are counted in files, and said so
-    val games = library.systems.sumOf { it.games ?: 0 }
-    val looseFiles = library.systems.filter { it.games == null }.sumOf { it.files }
+    // (before the list is read at all, files stand for games instead of a false "0 jogos")
+    val listRead = library.systems.any { it.games != null }
+    val games = library.systems.sumOf { it.games ?: if (listRead) 0 else it.files }
+    val looseFiles = if (listRead) library.systems.filter { it.games == null }.sumOf { it.files } else 0
     Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 14.dp)) {
         Text(
             pluralStringResource(

@@ -50,6 +50,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.drdisagree.teledrive.core.library.GameSets
+import com.drdisagree.teledrive.core.library.SetRegion
 import com.drdisagree.teledrive.domain.model.LibrarySummary
 import com.drdisagree.teledrive.domain.model.LibrarySystem
 import com.drdisagree.teledrive.presentation.common.CollectSnackbarMessages
@@ -100,6 +102,7 @@ import com.drdisagree.teledrive.resources.menu_keep
 import com.drdisagree.teledrive.resources.menu_free
 import com.drdisagree.teledrive.resources.menu_reveal
 import com.drdisagree.teledrive.resources.menu_trash
+import com.drdisagree.teledrive.resources.set_missing
 import com.drdisagree.teledrive.resources.shell_send_games
 import com.drdisagree.teledrive.resources.state_attention
 import com.drdisagree.teledrive.resources.state_cloud_only
@@ -147,6 +150,13 @@ fun SystemGamesScreen(
     val system = library.systems.firstOrNull { it.folderId == folderId } ?: return
     val entries = remember(all, system.id) { all.filter { it.system.equals(system.id, ignoreCase = true) } }
 
+    val paths = remember(entries) { entries.filter { it.inCloud }.mapTo(HashSet()) { it.path } }
+    val setStatus by androidx.compose.runtime.produceState<SetStatus?>(null, system.id, paths) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            GameSets.of(system.id)?.let { SetStatus(it, GameSets.owned(it, paths)) }
+        }
+    }
+
     val snackbar = remember { SnackbarHostState() }
     CollectSnackbarMessages(viewModel.messages, snackbar)
     val picker = LocalMultiFilePicker.current
@@ -180,6 +190,7 @@ fun SystemGamesScreen(
             system = system,
             entries = entries,
             loading = loaded == null,
+            setStatus = setStatus,
             onFilterChange = viewModel::clearSelection,
             selection = state.selection,
             onSelect = { entry, add ->
@@ -225,8 +236,14 @@ internal fun SystemGamesBody(
     onMenu: (LibraryEntry, GameAction) -> Unit,
     initialFilter: GameFilter = GameFilter.ALL,
     loading: Boolean = false,
-    onFilterChange: () -> Unit = {}
+    onFilterChange: () -> Unit = {},
+    setStatus: SetStatus? = null,
+    initialMissing: Boolean = false
 ) {
+    var missing by rememberSaveable(system.folderId) { mutableStateOf(initialMissing) }
+    var region by rememberSaveable(system.folderId, setStatus?.set?.version) {
+        mutableStateOf(setStatus?.set?.defaultRegion ?: SetRegion.ALL)
+    }
     var filter by rememberSaveable(system.folderId) { mutableStateOf(initialFilter) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
         GamesHeader(system)
@@ -235,12 +252,25 @@ internal fun SystemGamesBody(
         } else if (entries.isEmpty()) {
             EmptySystem(system)
         } else {
-            FilterTabs(entries, filter) {
+            val showMissing = missing && setStatus != null
+            FilterTabs(
+                entries, filter.takeUnless { showMissing },
+                missing = setStatus?.missing(region)?.size,
+                onMissing = {
+                    onFilterChange()
+                    missing = true
+                }
+            ) {
                 // a selection must never act on games the filter hides
-                if (it != filter) onFilterChange()
+                if (it != filter || missing) onFilterChange()
                 filter = it
+                missing = false
             }
-            GamesTable(entries.filter(filter::keeps), selection, onSelect, onMenu)
+            if (showMissing && setStatus != null) {
+                SetPanel(setStatus, region) { region = it }
+            } else {
+                GamesTable(entries.filter(filter::keeps), selection, onSelect, onMenu)
+            }
         }
     }
 }
@@ -301,7 +331,13 @@ private fun EmptySystem(system: LibrarySystem) {
 }
 
 @Composable
-private fun FilterTabs(entries: List<LibraryEntry>, current: GameFilter, onPick: (GameFilter) -> Unit) {
+private fun FilterTabs(
+    entries: List<LibraryEntry>,
+    current: GameFilter?,
+    missing: Int?,
+    onMissing: () -> Unit,
+    onPick: (GameFilter) -> Unit
+) {
     val shown = GameFilter.entries.filter { f ->
         f == GameFilter.ALL || f == GameFilter.CLOUD_ONLY || f == GameFilter.ON_PC || f == GameFilter.PORTUGUESE ||
             entries.any(f::keeps)
@@ -311,26 +347,33 @@ private fun FilterTabs(entries: List<LibraryEntry>, current: GameFilter, onPick:
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         shown.forEach { f ->
-            val on = f == current
-            val colors = MaterialTheme.colorScheme
-            Row(
-                Modifier
-                    .height(34.dp)
-                    .background(if (on) colors.inverseSurface else colors.surface)
-                    .border(1.dp, if (on) colors.inverseSurface else colors.outlineVariant)
-                    .clickable(role = Role.Tab) { onPick(f) }
-                    .padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "${filterLabel(f)} ${Formatters.count(entries.count(f::keeps))}",
-                    color = if (on) colors.inverseOnSurface else colors.onSurface,
-                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1
-                )
-            }
+            FilterTab("${filterLabel(f)} ${Formatters.count(entries.count(f::keeps))}", f == current) { onPick(f) }
         }
+        if (missing != null) {
+            FilterTab("${stringResource(Res.string.set_missing)} ${Formatters.count(missing)}", current == null, onMissing)
+        }
+    }
+}
+
+@Composable
+private fun FilterTab(label: String, on: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .height(34.dp)
+            .background(if (on) colors.inverseSurface else colors.surface)
+            .border(1.dp, if (on) colors.inverseSurface else colors.outlineVariant)
+            .clickable(role = Role.Tab, onClick = onClick)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            label,
+            color = if (on) colors.inverseOnSurface else colors.onSurface,
+            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1
+        )
     }
 }
 

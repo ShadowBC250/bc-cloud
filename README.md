@@ -31,6 +31,8 @@ O autor original não tem relação com esta versão nem a endossa.
 - **Situação de cada jogo:** só na nuvem, neste computador, enviando ou precisando de atenção.
 - **Manter no PC e Liberar espaço:** só apaga cópias criadas pelo programa, nunca o seu original.
 - **Painel de envios:** fila, velocidade e tempo restante.
+- **Set completo:** quantos jogos oficiais de cada sistema você tem e quais faltam, por região, com base
+  nas listas No-Intro e Redump. Só informa, não baixa nada.
 - **Envio em lote:** `tools/biblioteca/teledrive_biblioteca.py`, que confere cada jogo depois de enviar.
 
 ![Lista de jogos com a ficha](docs/imagens/jogos-sistema-claro.png)
