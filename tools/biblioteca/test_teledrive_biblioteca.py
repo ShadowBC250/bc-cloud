@@ -188,6 +188,31 @@ class Lote(Base):
         self.assertEqual(len(jogos[0]["arquivos"]), 2)
         self.assertEqual(jogos[0]["id"], "psx/jogo")
 
+    def test_fliperama_com_disco_vai_como_um_jogo_so(self):
+        self.jogo("Arcade", "Naomi", "capsnk.zip", tam=2000)
+        self.jogo("Arcade", "Naomi", "capsnk/gdl-0002.chd", tam=5000)
+        rc, out = self.lote("--sem-capa", "--mapear", "Naomi=naomi")
+        self.assertEqual(rc, 0, out)
+        jogos = self.catalogo()
+        self.assertEqual([[a["caminho"] for a in j["arquivos"]] for j in jogos],
+                         [["roms/naomi/capsnk.zip", "roms/naomi/capsnk/gdl-0002.chd"]])
+        self.assertEqual(jogos[0]["abrir"], "roms/naomi/capsnk.zip")
+
+    def test_pasta_com_um_jogo_de_disco(self):
+        for n in (2, 1):
+            self.jogo("Sony", "PlayStation", f"Dragoon/Legend (Disc {n}).chd", tam=3000 + n)
+        self.jogo("Sony", "PlayStation", "The Mummy/The Mummy (BR).chd", tam=2500)
+        self.jogo("Sony", "PlayStation", "Falta um/Jogo (Disc 1).chd", tam=2600)
+        self.jogo("Sony", "PlayStation", "Falta um/Jogo (Disc 3).chd", tam=2700)
+        rc, out = self.lote("--sem-capa")
+        self.assertEqual(rc, 0, out)
+        jogos = {j["id"]: j for j in self.catalogo()}
+        self.assertEqual(sorted(jogos), ["psx/legend", "psx/the-mummy-br"])
+        self.assertEqual([a["caminho"] for a in jogos["psx/legend"]["arquivos"]],
+                         [f"roms/psx/Dragoon/Legend (Disc {n}).chd" for n in (1, 2)])
+        self.assertEqual(jogos["psx/legend"]["abrir"], "roms/psx/Dragoon/Legend (Disc 1).chd")
+        self.assertNotIn("abrir", jogos["psx/the-mummy-br"])
+
     def test_cue_incompleto_nunca_sobe(self):
         self.jogo("Sony", "PlayStation", "Jogo.cue", b'FILE "falta.bin" BINARY\n')
         rc, out = self.lote("--sem-capa", "--incluir-duvidosos")

@@ -506,6 +506,8 @@ def montar_jogo(jogo_id: str, titulo: str, sistema: str, origem: Path, registro:
         **metadados_do_nome(nome_arcade(sistema, origem.name) or origem.name, origem),
         "capa": capa,
         "arquivos": registro,
+        # O que o emulador abre, quando o jogo tem varios arquivos (o envio poe esse em primeiro).
+        **({"abrir": registro[0]["caminho"]} if origem.is_file() and len(registro) > 1 else {}),
         "tamanho_total": total,
         "adicionado": agora(),
     }
@@ -797,6 +799,25 @@ def _refs_lista(principal: Path) -> tuple[list[Path], list[str]]:
     return achados, faltam
 
 
+_DISCO_N = re.compile(r"\s*\((?:disc|disk|cd)\s*(\d+)\)", re.I)
+
+
+def _jogo_da_pasta(d: Path, sistema: str) -> tuple[str, list[Path]] | None:
+    """(nome, arquivos) se a pasta guarda um jogo so, com o arquivo que o emulador abre em primeiro."""
+    dentro = varrer_sistema(d, sistema)["itens"]
+    if not dentro or any(set(i["motivos"]) - {"varios_arquivos"} for i in dentro):
+        return None
+    if len(dentro) == 1:
+        return dentro[0]["nome"], dentro[0]["arquivos"]
+    numeros = [_DISCO_N.search(i["nome"]) for i in dentro]
+    if not all(numeros) or len({_DISCO_N.sub("", i["nome"]).lower() for i in dentro}) != 1:
+        return None
+    ordem = sorted(zip((int(m[1]) for m in numeros), dentro), key=lambda x: x[0])
+    if [n for n, _ in ordem] != list(range(1, len(ordem) + 1)):
+        return None  # falta um disco
+    return _DISCO_N.sub("", ordem[0][1]["nome"]), [a for _, i in ordem for a in i["arquivos"]]
+
+
 def varrer_sistema(pasta: Path, sistema: str | None) -> dict:
     """Lista os jogos de uma pasta de sistema. So le nomes e tamanhos (nao calcula hash)."""
     ignorados: dict[str, int] = {}
@@ -854,6 +875,18 @@ def varrer_sistema(pasta: Path, sistema: str | None) -> dict:
                 motivos.append("incompleto")
             itens.append(novo(p, membros, "arquivo", motivos))
             consumidos.update(membros)
+    # Fliperama com disco: jogo.zip e a pasta jogo/ so com .chd sao um jogo; o emulador abre o .zip.
+    if sistema in SISTEMAS_ARCADE:
+        discos = {d.name.lower(): d for d in pastas}
+        for p in livres:
+            d = discos.get(p.stem.lower())
+            if d is None or d.parent != p.parent or p.suffix.lower() != ".zip" or p.stat().st_size == 0:
+                continue
+            chds = _arquivos_da_pasta(d)
+            if chds and all(a.suffix.lower() == ".chd" and a.stat().st_size for a in chds):
+                itens.append(novo(p, [p] + chds, "arquivo", ["varios_arquivos"]))
+                consumidos.add(p)
+                pastas.remove(d)
     for p in livres:
         if p in consumidos:
             continue
@@ -873,6 +906,13 @@ def varrer_sistema(pasta: Path, sistema: str | None) -> dict:
             motivos.append("disco_solto")
         itens.append(novo(p, [p], "arquivo", motivos))
     for d in pastas:
+        # PS1, Saturn e Dreamcast: uma pasta com um disco (ou os discos de um jogo) e esse jogo.
+        jogo = _jogo_da_pasta(d, sistema) if sistema in SISTEMAS_DISCO else None
+        if jogo:
+            nome, arquivos = jogo
+            item = novo(arquivos[0], arquivos, "arquivo", ["varios_arquivos"] if len(arquivos) > 1 else [])
+            itens.append({**item, "nome": nome})
+            continue
         arquivos = _arquivos_da_pasta(d)
         if not arquivos:
             ignorar("[pasta vazia] " + d.name)
