@@ -198,6 +198,26 @@ class Lote(Base):
                          [["roms/naomi/capsnk.zip", "roms/naomi/capsnk/gdl-0002.chd"]])
         self.assertEqual(jogos[0]["abrir"], "roms/naomi/capsnk.zip")
 
+    def test_so_sobe_o_que_o_emulador_abre(self):
+        self.jogo("Sony", "PlayStation 2", "God (USA).rar", tam=2100)
+        self.jogo("Sony", "PlayStation 2", "God (USA).chd", tam=2200)
+        self.jogo("Sega", "Saturn", "Quake (US).zip", tam=2300)
+        self.jogo("Nintendo", "Super Nintendo", "Mario (USA).zip", tam=2400)
+        self.jogo("Sony", "PlayStation 4", "Guardian + Update.zip", tam=2500)
+        self.jogo("Sony", "PlayStation 4", "So pkg/jogo.pkg", tam=2600)
+        for f in ("a.dat", "eboot.bin", "sce_sys/param.sfo"):
+            self.jogo("Sony", "PlayStation 4", f"Guardian v1.03 by Fulano/CUSA03745/{f}", tam=2700 + len(f))
+        self.jogo("Sony", "PlayStation 4", "Guardian v1.03 by Fulano/base.pkg", tam=2800)
+        rc, out = self.lote("--sem-capa", "--incluir-duvidosos", "--filtro", r"^(?!So pkg)")
+        self.assertEqual(rc, 0, out)
+        jogos = {j["id"]: j for j in self.catalogo()}
+        self.assertEqual(sorted(jogos), ["ps2/god-usa", "ps4/guardian", "snes/mario-usa"])
+        ps4 = jogos["ps4/guardian"]
+        base = "roms/ps4/Guardian v1.03 by Fulano/CUSA03745/"
+        self.assertEqual((ps4["abrir"], ps4["title_id"], ps4["titulo"]), (base + "eboot.bin", "CUSA03745", "Guardian"))
+        self.assertEqual(sorted(a["caminho"] for a in ps4["arquivos"]),
+                         [base + f for f in ("a.dat", "eboot.bin", "sce_sys/param.sfo")])
+
     def test_pasta_com_um_jogo_de_disco(self):
         for n in (2, 1):
             self.jogo("Sony", "PlayStation", f"Dragoon/Legend (Disc {n}).chd", tam=3000 + n)

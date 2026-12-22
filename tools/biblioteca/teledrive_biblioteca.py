@@ -507,7 +507,7 @@ def montar_jogo(jogo_id: str, titulo: str, sistema: str, origem: Path, registro:
         "capa": capa,
         "arquivos": registro,
         # O que o emulador abre, quando o jogo tem varios arquivos (o envio poe esse em primeiro).
-        **({"abrir": registro[0]["caminho"]} if origem.is_file() and len(registro) > 1 else {}),
+        **({"abrir": registro[0]["caminho"]} if len(registro) > 1 and (origem.is_file() or sistema == "ps4") else {}),
         "tamanho_total": total,
         "adicionado": agora(),
     }
@@ -742,7 +742,13 @@ PASTAS_APOIO = {"media", "mappings", "manuals", "manuais", "images", "covers", "
 SISTEMAS_DISCO = {"psx", "saturn", "dreamcast", "segacd", "pcenginecd"}  # .bin solto e suspeito
 # Motivos de duvida: BLOQUEIAM = nao envia sem --incluir-duvidosos; FIXOS = nunca envia.
 MOTIVOS_BLOQUEIAM = {"extensao_estranha", "pasta", "nome_repetido", "disco_solto"}
-MOTIVOS_FIXOS = {"sistema_desconhecido", "incompleto", "vazio", "bios"}
+MOTIVOS_FIXOS = {"sistema_desconhecido", "incompleto", "vazio", "bios", "nao_pronto", "arquivos_demais"}
+# So sobe o que o emulador abre direto. Nestes sistemas ele nao abre pacote nem instalador; nos de
+# cartucho e fliperama o .zip e o proprio formato de uso.
+SO_PRONTO = {"psx", "saturn", "dreamcast", "segacd", "pcenginecd", "gc", "wii", "wiiu", "psp", "psvita",
+             "ps2", "ps3", "ps4", "ps5", "n3ds", "switch", "xbox", "xbox360"}
+EXT_NAO_PRONTA = {"zip", "7z", "rar", "zst", "gz", "nsz", "xcz", "pkg"}
+MAX_ARQUIVOS = 5000  # cada arquivo e uma mensagem no Telegram
 MOTIVOS_TEXTO = {
     "sistema_desconhecido": "sistema nao reconhecido (use --mapear \"Pasta=nome-esde\")",
     "extensao_estranha": "extensao estranha",
@@ -753,6 +759,8 @@ MOTIVOS_TEXTO = {
     "incompleto": "faltam arquivos citados",
     "vazio": "arquivo vazio",
     "bios": "BIOS de fliperama, nao e jogo",
+    "nao_pronto": "compactado ou instalador: o emulador nao abre assim",
+    "arquivos_demais": "arquivos demais para enviar um a um",
 }
 GIB = 1024 ** 3
 
@@ -816,6 +824,17 @@ def _jogo_da_pasta(d: Path, sistema: str) -> tuple[str, list[Path]] | None:
     if [n for n, _ in ordem] != list(range(1, len(ordem) + 1)):
         return None  # falta um disco
     return _DISCO_N.sub("", ordem[0][1]["nome"]), [a for _, i in ordem for a in i["arquivos"]]
+
+
+def _ps4_instalado(d: Path) -> tuple[str, Path, list[Path]] | None:
+    """(nome, pasta CUSAxxxxx, arquivos com o eboot.bin em primeiro) de um jogo de PS4 ja instalado."""
+    prontas = [p for p in [d, *d.iterdir()] if re.fullmatch(r"CUSA\d{5}", p.name, re.I)
+               and (p / "eboot.bin").is_file()]
+    if len(prontas) != 1:
+        return None
+    eboot = prontas[0] / "eboot.bin"
+    nome = re.sub(r"\s+v\d+(\.\d+)*\b.*$", "", d.name, flags=re.I)
+    return nome, prontas[0], [eboot] + [a for a in _arquivos_da_pasta(prontas[0]) if a != eboot]
 
 
 def varrer_sistema(pasta: Path, sistema: str | None) -> dict:
@@ -900,6 +919,8 @@ def varrer_sistema(pasta: Path, sistema: str | None) -> dict:
             motivos.append("vazio")
         elif nome_arcade(sistema, p.name) == "":
             motivos.append("bios")
+        elif sistema in SO_PRONTO and ext in EXT_NAO_PRONTA:
+            motivos.append("nao_pronto")
         elif ext not in EXT_JOGO:
             motivos.append("extensao_estranha")
         elif ext == "bin" and sistema in SISTEMAS_DISCO:
@@ -913,6 +934,13 @@ def varrer_sistema(pasta: Path, sistema: str | None) -> dict:
             item = novo(arquivos[0], arquivos, "arquivo", ["varios_arquivos"] if len(arquivos) > 1 else [])
             itens.append({**item, "nome": nome})
             continue
+        ps4 = _ps4_instalado(d) if sistema == "ps4" else None
+        if ps4:
+            nome, origem, arquivos = ps4
+            item = novo(origem, arquivos, "pasta",
+                        ["arquivos_demais"] if len(arquivos) > MAX_ARQUIVOS else [])
+            itens.append({**item, "nome": nome, "title_id": origem.name.upper()})
+            continue
         arquivos = _arquivos_da_pasta(d)
         if not arquivos:
             ignorar("[pasta vazia] " + d.name)
@@ -922,6 +950,8 @@ def varrer_sistema(pasta: Path, sistema: str | None) -> dict:
     # O original e a traducao em PT-BR/ com o mesmo nome sao dois jogos: cada um tem a sua pasta na nuvem.
     repetidos: dict[tuple, list[dict]] = {}
     for it in itens:
+        if "nao_pronto" in it["motivos"]:
+            continue  # o pacote nao atrapalha a versao pronta de mesmo nome
         traducao = norm(it["relativo"].split("/")[0]) in PASTAS_CONTAINER
         repetidos.setdefault((slug(it["nome"]), traducao), []).append(it)
     for grupo in repetidos.values():
@@ -1452,7 +1482,7 @@ def cmd_lote(args, saida: Saida) -> int:
                     capa = None if args.sem_capa else capa_libretro(sis, item["origem"].name)
                     titulo = titulo_do_arquivo(sis, item["nome"])
                     jogo = montar_jogo(jogo_id, titulo, sis, item["origem"], registro,
-                                       item["tamanho"], capa, tipo=item["tipo"])
+                                       item["tamanho"], capa, item.get("title_id"), tipo=item["tipo"])
                     estado.diario_add(jogo)
                 except (ErroJogo, OSError) as e:
                     try:
