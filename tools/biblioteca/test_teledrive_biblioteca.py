@@ -213,7 +213,7 @@ class Lote(Base):
         jogos = {j["id"]: j for j in self.catalogo()}
         self.assertEqual(sorted(jogos), ["ps2/god-usa", "ps4/guardian", "snes/mario-usa"])
         ps4 = jogos["ps4/guardian"]
-        base = "roms/ps4/Guardian v1.03 by Fulano/CUSA03745/"
+        base = "roms/ps4/Games/CUSA03745/"
         self.assertEqual((ps4["abrir"], ps4["title_id"], ps4["titulo"]), (base + "eboot.bin", "CUSA03745", "Guardian"))
         self.assertEqual(sorted(a["caminho"] for a in ps4["arquivos"]),
                          [base + f for f in ("a.dat", "eboot.bin", "sce_sys/param.sfo")])

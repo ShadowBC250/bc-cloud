@@ -939,7 +939,8 @@ def varrer_sistema(pasta: Path, sistema: str | None) -> dict:
             nome, origem, arquivos = ps4
             item = novo(origem, arquivos, "pasta",
                         ["arquivos_demais"] if len(arquivos) > MAX_ARQUIVOS else [])
-            itens.append({**item, "nome": nome, "title_id": origem.name.upper()})
+            itens.append({**item, "nome": nome, "title_id": origem.name.upper(),
+                          "destino": f"Games/{origem.name.upper()}"})  # onde o shadPS4 da BC-250 os guarda
             continue
         arquivos = _arquivos_da_pasta(d)
         if not arquivos:
@@ -1295,7 +1296,9 @@ def enviar_item(item: dict, jogo_id: str, sistema: str, pasta_sistema: Path, arg
     try:
         for arq in item["arquivos"]:
             st = arq.stat()
-            relativo = Path("roms") / sistema / arq.relative_to(pasta_sistema)
+            dentro = (Path(item["destino"]) / arq.relative_to(item["origem"]) if item.get("destino")
+                      else arq.relative_to(pasta_sistema))
+            relativo = Path("roms") / sistema / dentro
             dest = args.nuvem / relativo
             sha = None
             if dest.is_file() and dest.stat().st_size == st.st_size:
