@@ -99,6 +99,39 @@ class Levantamento(Base):
         self.assertIn("nuvem indisponivel", out)
 
 
+class Pacote(Base):
+    PACOTE = {"formato": "tar.zst", "pasta": "roms/ps4/Games/CUSA08809", "arquivos": 916,
+              "tamanho": 15000, "abre": "eboot.bin"}
+
+    def por(self, **mudar):
+        d = self.jogos / "novos" / "ps4"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "Shadow of the Colossus CUSA08809.tar.zst").write_bytes(b"z" * 900)
+        reg = {"caminho": "outro", "tamanho": 900, "sha256": "x", "pacote": {**self.PACOTE, **mudar}}
+        (d / "Shadow of the Colossus CUSA08809.tar.zst.json").write_text(json.dumps(reg), encoding="utf-8")
+
+    def test_pacote_vai_com_o_registro_que_a_loja_le(self):
+        self.por()
+        rc, out = self.lote("--sem-capa", "--mapear", "ps4=ps4")
+        self.assertEqual(rc, 0, out)
+        (j,) = self.catalogo()
+        self.assertEqual((j["id"], j["titulo"], j["title_id"], j["formato"]),
+                         ("ps4/shadow-of-the-colossus-cusa08809", "Shadow of the Colossus", "CUSA08809", "tar.zst"))
+        self.assertEqual((j["tamanho_total"], j["pacote"]), (15000, self.PACOTE))
+        (a,) = j["arquivos"]
+        self.assertEqual((a["caminho"], a["tamanho"]), ("roms/ps4/Shadow of the Colossus CUSA08809.tar.zst", 900))
+        rc, out = self.lote("--sem-capa", "--mapear", "ps4=ps4")
+        self.assertEqual((rc, len(self.catalogo())), (0, 1), out)
+
+    def test_pacote_com_registro_ruim_nao_sobe(self):
+        for ruim in ({"pasta": "roms/ps4/../fora"}, {"pasta": "roms/ps5/Games/X"}, {"arquivos": "916"},
+                     {"abre": "/etc/x"}, {"formato": "zip"}):
+            with self.subTest(ruim):
+                self.por(**ruim)
+                self.lote("--sem-capa", "--mapear", "ps4=ps4", "--criar-catalogo")
+                self.assertFalse((self.nuvem / "roms").exists())
+
+
 class Lote(Base):
     def popular(self):
         self.jogo("Nintendo", "NES", "A (USA).nes", tam=3000)

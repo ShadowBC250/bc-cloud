@@ -492,23 +492,44 @@ def estado_local(jogo: dict, raiz_local: Path) -> str:
 # Comandos
 
 
+def ler_pacote(origem: Path) -> dict | None:
+    """Um jogo em pasta pode vir num .tar.zst so, que a loja extrai ao instalar. Ao lado dele, o arquivo
+    `<nome>.tar.zst.json` traz o objeto `pacote` do catalogo. None = nao e pacote ou o registro nao serve."""
+    if not origem.name.lower().endswith(".tar.zst"):
+        return None
+    try:
+        dados = json.loads(origem.with_name(origem.name + ".json").read_text(encoding="utf-8"))
+        p = dados["pacote"]
+        pasta, abre = p["pasta"].split("/"), p["abre"].split("/")
+        certo = (p["formato"] == "tar.zst" and dados["tamanho"] == origem.stat().st_size
+                 and all(type(p[k]) is int and p[k] > 0 for k in ("arquivos", "tamanho"))
+                 and len(pasta) > 2 and pasta[0] == "roms" and pasta[1] == origem.parent.name.lower()
+                 and not any(x in ("", ".", "..") or "\\" in x or ":" in x for x in pasta + abre))
+        return p if certo else None
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
 def montar_jogo(jogo_id: str, titulo: str, sistema: str, origem: Path, registro: list,
                 total: int, capa, title_id=None, tipo: str | None = None) -> dict:
     """Registro de um jogo no catalogo (o mesmo para `adicionar` e para `lote`)."""
+    pacote = ler_pacote(origem)
     return {
         "id": jogo_id,
         "titulo": titulo,
         "sistema": sistema,
         "plataforma": NOMES_PLATAFORMA.get(sistema, sistema),
         "tipo": tipo or ("arquivo" if origem.is_file() else "pasta"),
-        "formato": formato_de(origem),
+        "formato": "tar.zst" if pacote else formato_de(origem),
         "title_id": title_id,
         **metadados_do_nome(nome_arcade(sistema, origem.name) or origem.name, origem),
         "capa": capa,
         "arquivos": registro,
         # O que o emulador abre, quando o jogo tem varios arquivos (o envio poe esse em primeiro).
         **({"abrir": registro[0]["caminho"]} if len(registro) > 1 and (origem.is_file() or sistema == "ps4") else {}),
-        "tamanho_total": total,
+        # Com pacote, a loja mostra o tamanho ja extraido.
+        "tamanho_total": pacote["tamanho"] if pacote else total,
+        **({"pacote": pacote} if pacote else {}),
         "adicionado": agora(),
     }
 
@@ -919,6 +940,15 @@ def varrer_sistema(pasta: Path, sistema: str | None) -> dict:
             motivos.append("vazio")
         elif nome_arcade(sistema, p.name) == "":
             motivos.append("bios")
+        elif ext == "json" and p.name.lower().endswith(".tar.zst.json"):
+            ignorar(".json")
+            continue
+        elif ler_pacote(p):
+            nome = p.name[:-len(".tar.zst")]
+            codigo = re.search(r"\b(?:CUSA|PPSA)\d{5}\b", nome)
+            itens.append({**novo(p, [p], "arquivo", []), "nome": nome + ".zst",
+                          "title_id": codigo.group() if codigo else None})
+            continue
         elif sistema in SO_PRONTO and ext in EXT_NAO_PRONTA:
             motivos.append("nao_pronto")
         elif ext not in EXT_JOGO:
@@ -1482,8 +1512,10 @@ def cmd_lote(args, saida: Saida) -> int:
                 t0 = time.monotonic()
                 try:
                     registro = enviar_item(item, jogo_id, sis, s["pasta"], args, estado, saida)
-                    capa = None if args.sem_capa else capa_libretro(sis, item["origem"].name)
                     titulo = titulo_do_arquivo(sis, item["nome"])
+                    if ler_pacote(item["origem"]) and item.get("title_id"):
+                        titulo = titulo.replace(item["title_id"], "").strip(" -[]()") or titulo
+                    capa = None if args.sem_capa else capa_libretro(sis, item["origem"].name)
                     jogo = montar_jogo(jogo_id, titulo, sis, item["origem"], registro,
                                        item["tamanho"], capa, item.get("title_id"), tipo=item["tipo"])
                     estado.diario_add(jogo)
