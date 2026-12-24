@@ -1,20 +1,17 @@
 package com.drdisagree.teledrive.core.media
 
 import com.drdisagree.teledrive.core.telegram.TelegramClient
-import com.drdisagree.teledrive.core.telegram.TelegramFileInfo
-import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.withTimeoutOrNull
 
 class TelegramMediaByteSource(
     private val telegramClient: TelegramClient,
-    private val remoteFileId: String
+    private val remoteFileId: String,
+    private val turn: StreamTurn = StreamTurn.of(telegramClient)
 ) : MediaByteSource {
 
     private var fileId: Int = 0
     private var totalSize: Long = -1
+    private var asked = 0L
 
     override suspend fun size(): Long {
         resolve()
@@ -25,8 +22,10 @@ class TelegramMediaByteSource(
         resolve()
         val toRead = minOf(count.toLong(), totalSize - position)
         if (toRead <= 0) return ByteArray(0)
+        val urgent = asked < StreamTurn.URGENT_BYTES
+        asked += toRead
         readDownloaded(fileId, position, toRead)?.let { return it }
-        awaitAvailable(position, toRead)
+        turn.await(fileId, position, toRead, urgent)
         return telegramClient.readFilePart(fileId, position, toRead)
     }
 
@@ -43,46 +42,11 @@ class TelegramMediaByteSource(
         val info = telegramClient.resolveFile(remoteFileId)
         fileId = info.fileId
         totalSize = info.sizeBytes
-        if (!info.hasLocalCopy) {
-            telegramClient.requestFileRange(fileId, 0, 0)
-        }
-    }
-
-    private suspend fun awaitAvailable(readPosition: Long, count: Long) {
-        val info = telegramClient.getFileInfo(fileId)
-        if (covers(info, readPosition, count)) return
-
-        val downloading = info.hasLocalCopy || info.isDownloadingActive
-        if (!downloading ||
-            readPosition < info.downloadOffset ||
-            readPosition > info.downloadOffset + info.downloadedPrefixSize
-        ) {
-            telegramClient.requestFileRange(fileId, readPosition, 0)
-        }
-        withTimeout(BUFFER_TIMEOUT_MS.milliseconds) {
-            while (!covers(telegramClient.getFileInfo(fileId), readPosition, count)) {
-                withTimeoutOrNull(RECHECK_INTERVAL_MS.milliseconds) {
-                    telegramClient.fileUpdates(fileId).first { covers(it, readPosition, count) }
-                }
-            }
-        }
-    }
-
-    private fun covers(info: TelegramFileInfo, readPosition: Long, count: Long): Boolean {
-        if (info.isDownloadingCompleted) return info.hasLocalCopy
-        val start = info.downloadOffset
-        val end = start + info.downloadedPrefixSize
-        return readPosition >= start && readPosition + count <= end
     }
 
     override fun close() {
         if (fileId != 0) {
-            runCatching { runBlocking { telegramClient.cancelFileDownload(fileId) } }
+            runCatching { runBlocking { turn.release(fileId) } }
         }
-    }
-
-    private companion object {
-        const val BUFFER_TIMEOUT_MS = 30_000L
-        const val RECHECK_INTERVAL_MS = 500L
     }
 }

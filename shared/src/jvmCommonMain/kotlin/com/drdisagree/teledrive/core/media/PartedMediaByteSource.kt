@@ -2,13 +2,8 @@ package com.drdisagree.teledrive.core.media
 
 import com.drdisagree.teledrive.core.crypto.StreamCrypto
 import com.drdisagree.teledrive.core.telegram.TelegramClient
-import com.drdisagree.teledrive.core.telegram.TelegramFileInfo
 import java.io.IOException
-import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * A seek fetches only the part holding the position, and the next part starts buffering before the
@@ -19,11 +14,13 @@ class PartedMediaByteSource(
     private val streamCrypto: StreamCrypto,
     private val parts: List<MediaPart>,
     private val encrypted: Boolean,
-    private val contentKey: ByteArray?
+    private val contentKey: ByteArray?,
+    private val turn: StreamTurn = StreamTurn.of(telegramClient)
 ) : MediaByteSource {
 
     private var open: OpenPart? = null
     private var preloaded: Int = -1
+    private var asked = 0L
     private var frameIndex: Int = -1
     private var frame: ByteArray? = null
 
@@ -39,6 +36,7 @@ class PartedMediaByteSource(
         val available = part.plainSize - within
         val toRead = minOf(count.toLong(), available).toInt()
         if (toRead <= 0) return ByteArray(0)
+        asked += toRead
 
         val active = openPart(part)
         preloadNext(part, within, active.fileId)
@@ -51,7 +49,7 @@ class PartedMediaByteSource(
 
     private suspend fun readPlain(active: OpenPart, within: Long, count: Int): ByteArray {
         readDownloaded(active.fileId, within, count.toLong())?.let { return it }
-        awaitAvailable(active.fileId, within, count.toLong())
+        await(active.fileId, within, count.toLong())
         return telegramClient.readFilePart(active.fileId, within, count.toLong())
     }
 
@@ -76,7 +74,7 @@ class PartedMediaByteSource(
                 active.storedSize - start
             )
             val sealed = readDownloaded(active.fileId, start, span) ?: run {
-                awaitAvailable(active.fileId, start, span)
+                await(active.fileId, start, span)
                 telegramClient.readFilePart(active.fileId, start, span)
             }
             frame = streamCrypto.decryptFrame(key, salt, wanted, sealed)
@@ -96,19 +94,16 @@ class PartedMediaByteSource(
 
         val remoteFileId = part.remoteFileId
         val info = telegramClient.resolveFile(remoteFileId)
-        if (!info.hasLocalCopy) {
-            telegramClient.requestFileRange(info.fileId, 0, 0)
-        }
         val salt = if (encrypted) {
             val headerSize = streamCrypto.headerSize().toLong()
-            awaitAvailable(info.fileId, 0, headerSize)
+            await(info.fileId, 0, headerSize)
             streamCrypto.saltOf(telegramClient.readFilePart(info.fileId, 0, headerSize))
         } else {
             null
         }
 
         open?.let { previous ->
-            runCatching { telegramClient.cancelFileDownload(previous.fileId) }
+            runCatching { turn.release(previous.fileId) }
         }
         frameIndex = -1
         frame = null
@@ -129,41 +124,18 @@ class PartedMediaByteSource(
         val remoteFileId = next.remoteFileId
         runCatching {
             val info = telegramClient.resolveFile(remoteFileId)
-            telegramClient.requestFileRange(info.fileId, 0, 0)
+            turn.preload(activeFileId, info.fileId)
             preloaded = nextIndex
         }
     }
 
-    private suspend fun awaitAvailable(fileId: Int, readPosition: Long, count: Long) {
-        val info = telegramClient.getFileInfo(fileId)
-        if (covers(info, readPosition, count)) return
-
-        val downloading = info.hasLocalCopy || info.isDownloadingActive
-        if (!downloading ||
-            readPosition < info.downloadOffset ||
-            readPosition > info.downloadOffset + info.downloadedPrefixSize
-        ) {
-            telegramClient.requestFileRange(fileId, readPosition, 0)
-        }
-        withTimeout(BUFFER_TIMEOUT_MS.milliseconds) {
-            while (!covers(telegramClient.getFileInfo(fileId), readPosition, count)) {
-                withTimeoutOrNull(RECHECK_INTERVAL_MS.milliseconds) {
-                    telegramClient.fileUpdates(fileId).first { covers(it, readPosition, count) }
-                }
-            }
-        }
-    }
-
-    private fun covers(info: TelegramFileInfo, readPosition: Long, count: Long): Boolean {
-        if (info.isDownloadingCompleted) return info.hasLocalCopy
-        val start = info.downloadOffset
-        val end = start + info.downloadedPrefixSize
-        return readPosition >= start && readPosition + count <= end
+    private suspend fun await(fileId: Int, position: Long, count: Long) {
+        turn.await(fileId, position, count, urgent = asked <= StreamTurn.URGENT_BYTES)
     }
 
     override fun close() {
         open?.let { active ->
-            runCatching { runBlocking { telegramClient.cancelFileDownload(active.fileId) } }
+            runCatching { runBlocking { turn.release(active.fileId) } }
         }
         open = null
         frame = null
@@ -172,8 +144,6 @@ class PartedMediaByteSource(
     }
 
     private companion object {
-        const val BUFFER_TIMEOUT_MS = 30_000L
-        const val RECHECK_INTERVAL_MS = 500L
         const val PRELOAD_MARGIN = 8L * 1024 * 1024
     }
 }

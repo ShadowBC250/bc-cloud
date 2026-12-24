@@ -255,8 +255,9 @@ class StreamingImporterTest {
     ) = importer.resumeAll(beforeInsert, onDone)
 
     private fun assertNothingLeft(id: String, vararg files: File) {
-        assertFalse(journalOf(id).exists())
-        assertFalse(File(journalDir, "$id.journal.tmp").exists())
+        // The listing, not exists(): for some milliseconds after a rename Windows can still answer
+        // that the old name exists, although it is no longer in the folder.
+        assertEquals(emptyList<String>(), journalDir.list().orEmpty().filter { it.startsWith("$id.") })
         assertTrue(scratchOf(id).isEmpty())
         files.forEach { assertFalse(it.exists()) }
     }

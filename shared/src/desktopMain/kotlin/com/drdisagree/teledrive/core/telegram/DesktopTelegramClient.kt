@@ -139,6 +139,9 @@ class DesktopTelegramClient(
             is TdApi.UpdateAuthorizationState ->
                 handleAuthorizationState(generation, update.authorizationState)
 
+            is TdApi.UpdateSpeedLimitNotification ->
+                SafeLog.w(TAG, "Telegram is limiting ${if (update.isUpload) "uploads" else "downloads"} of this account")
+
             is TdApi.UpdateConnectionState -> if (generation == clientGeneration) {
                 _connectionState.value = when (update.state) {
                     is TdApi.ConnectionStateWaitingForNetwork ->

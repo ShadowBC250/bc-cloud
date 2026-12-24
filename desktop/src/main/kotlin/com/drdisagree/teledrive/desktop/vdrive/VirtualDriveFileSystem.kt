@@ -5,6 +5,7 @@ import com.drdisagree.teledrive.core.common.SafeLog
 import com.drdisagree.teledrive.core.media.BufferedMediaByteSource
 import com.drdisagree.teledrive.core.media.MediaByteSource
 import com.drdisagree.teledrive.core.media.MediaSourceFactory
+import com.drdisagree.teledrive.core.media.StreamStalledException
 import com.drdisagree.teledrive.core.transfer.FileParts
 import com.drdisagree.teledrive.core.transfer.StreamTransferTracker
 import com.drdisagree.teledrive.core.transfer.StreamingImporter
@@ -30,7 +31,6 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
@@ -132,6 +132,9 @@ class VirtualDriveFileSystem(
         class Read(@Volatile var file: DriveFile) : Handle() {
             var local: RandomAccessFile? = null
             var remote: MediaByteSource? = null
+
+            /** A source reads one range at a time; reads of other files do not wait for this one. */
+            val remoteLock = Mutex()
         }
 
         class Write(val pending: PendingFile, val raf: RandomAccessFile) : Handle() {
@@ -149,9 +152,6 @@ class VirtualDriveFileSystem(
     private val pending = ConcurrentHashMap<String, PendingFile>()
     private val handles = ConcurrentHashMap<Long, Handle>()
     private val nextHandle = AtomicLong(1)
-
-    /** TDLib serves one ranged download per file, so remote reads go one at a time. */
-    private val remoteReads = Mutex()
 
     override fun errno(): Errno = errno
 
@@ -939,10 +939,14 @@ class VirtualDriveFileSystem(
         while (true) {
             try {
                 return readRemote(handle, offset, want)
-            } catch (e: TimeoutCancellationException) {
+            } catch (e: StreamStalledException) {
                 attempt++
-                runCatching { handle.remote?.close() }
-                handle.remote = null
+                io {
+                    handle.remoteLock.withLock {
+                        runCatching { handle.remote?.close() }
+                        handle.remote = null
+                    }
+                }
                 if (attempt > REMOTE_RETRIES) {
                     throw IOException("Telegram download of ${file.name} stalled at $offset", e)
                 }
@@ -968,7 +972,7 @@ class VirtualDriveFileSystem(
     }
 
     private fun readRemote(handle: Handle.Read, offset: Long, want: Int): ByteArray = io {
-        remoteReads.withLock {
+        handle.remoteLock.withLock {
             val source = handle.remote
                 ?: mediaSourceFactory.sourceFor(handle.file)
                     ?.let { BufferedMediaByteSource(it, REMOTE_CHUNK) }
