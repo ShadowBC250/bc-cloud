@@ -1,6 +1,7 @@
 package com.drdisagree.teledrive.core.media
 
 import com.drdisagree.teledrive.core.telegram.TelegramClient
+import com.drdisagree.teledrive.core.telegram.TelegramException
 import com.drdisagree.teledrive.core.telegram.TelegramFileInfo
 import java.io.IOException
 import java.util.WeakHashMap
@@ -70,6 +71,31 @@ class StreamTurn(
         } finally {
             line.remove(me)
         }
+    }
+
+    /**
+     * Waits for the range and reads it. The cache trim can delete the partial file of a download while
+     * TDLib still reports its bytes as present, and every read of them then fails. The partial copy is
+     * dropped, once, so that the range is downloaded again. [forget] drops it.
+     */
+    suspend fun read(
+        fileId: Int,
+        position: Long,
+        count: Long,
+        urgent: Boolean = false,
+        forget: suspend () -> Unit
+    ): ByteArray {
+        await(fileId, position, count, urgent)
+        try {
+            return client.readFilePart(fileId, position, count)
+        } catch (failure: TelegramException) {
+            val info = client.getFileInfo(fileId)
+            // A finished file may be the user's own; and a range no longer reported only needs the wait.
+            if (info.isDownloadingCompleted) throw failure
+            if (covers(info, position, count)) forget()
+        }
+        await(fileId, position, count, urgent)
+        return client.readFilePart(fileId, position, count)
     }
 
     private suspend fun mayGo(me: Reader): Boolean {

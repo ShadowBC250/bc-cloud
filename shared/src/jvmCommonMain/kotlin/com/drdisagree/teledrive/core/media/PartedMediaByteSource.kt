@@ -49,8 +49,7 @@ class PartedMediaByteSource(
 
     private suspend fun readPlain(active: OpenPart, within: Long, count: Int): ByteArray {
         readDownloaded(active.fileId, within, count.toLong())?.let { return it }
-        await(active.fileId, within, count.toLong())
-        return telegramClient.readFilePart(active.fileId, within, count.toLong())
+        return await(active.fileId, active.part.remoteFileId, within, count.toLong())
     }
 
     private suspend fun readDownloaded(
@@ -73,10 +72,7 @@ class PartedMediaByteSource(
                 streamCrypto.frameStoredSize(StreamCrypto.CHUNK_SIZE).toLong(),
                 active.storedSize - start
             )
-            val sealed = readDownloaded(active.fileId, start, span) ?: run {
-                await(active.fileId, start, span)
-                telegramClient.readFilePart(active.fileId, start, span)
-            }
+            val sealed = readDownloaded(active.fileId, start, span) ?: await(active.fileId, active.part.remoteFileId, start, span)
             frame = streamCrypto.decryptFrame(key, salt, wanted, sealed)
             frameIndex = wanted
         }
@@ -96,8 +92,7 @@ class PartedMediaByteSource(
         val info = telegramClient.resolveFile(remoteFileId)
         val salt = if (encrypted) {
             val headerSize = streamCrypto.headerSize().toLong()
-            await(info.fileId, 0, headerSize)
-            streamCrypto.saltOf(telegramClient.readFilePart(info.fileId, 0, headerSize))
+            streamCrypto.saltOf(await(info.fileId, remoteFileId, 0, headerSize))
         } else {
             null
         }
@@ -129,9 +124,10 @@ class PartedMediaByteSource(
         }
     }
 
-    private suspend fun await(fileId: Int, position: Long, count: Long) {
-        turn.await(fileId, position, count, urgent = asked <= StreamTurn.URGENT_BYTES)
-    }
+    private suspend fun await(fileId: Int, remoteFileId: String, position: Long, count: Long): ByteArray =
+        turn.read(fileId, position, count, urgent = asked <= StreamTurn.URGENT_BYTES) {
+            telegramClient.deleteLocalCopy(remoteFileId)
+        }
 
     override fun close() {
         open?.let { active ->

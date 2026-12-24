@@ -25,8 +25,7 @@ class TelegramMediaByteSource(
         val urgent = asked < StreamTurn.URGENT_BYTES
         asked += toRead
         readDownloaded(fileId, position, toRead)?.let { return it }
-        turn.await(fileId, position, toRead, urgent)
-        return telegramClient.readFilePart(fileId, position, toRead)
+        return turn.read(fileId, position, toRead, urgent) { telegramClient.deleteLocalCopy(remoteFileId) }
     }
 
     private suspend fun readDownloaded(
