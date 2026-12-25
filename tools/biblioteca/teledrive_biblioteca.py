@@ -189,6 +189,15 @@ def titulo_do_arquivo(sistema: str | None, arquivo: str) -> str:
     return nome_arcade(sistema, arquivo) or re.sub(r"\.[A-Za-z0-9]{1,5}$", "", arquivo)
 
 
+def separar_codigo(sistema: str | None, titulo: str) -> tuple:
+    """("Rayman Legends", "BLUS31183") a partir de "Rayman Legends [BLUS31183]"; sem codigo, (titulo, None)."""
+    padrao = {"ps3": r"[BN][CLP][A-Z]{2}\d{5}", "ps4": r"CUSA\d{5}", "ps5": r"PPSA\d{5}"}.get(sistema)
+    m = re.search(rf"\s*[\[(]?\b({padrao})\b[\])]?", titulo) if padrao else None
+    if not m:
+        return titulo, None
+    return (titulo[:m.start()] + titulo[m.end():]).strip(" -") or titulo, m.group(1)
+
+
 def metadados_do_nome(nome: str, caminho: Path) -> dict:
     """Regiao/idioma pelas etiquetas No-Intro do nome (ex.: "(USA)", "(Brazil)", "(BR)") e por
     pastas como PT-BR. O usuario prefere PT-BR, entao isso fica explicito no catalogo."""
@@ -945,9 +954,7 @@ def varrer_sistema(pasta: Path, sistema: str | None) -> dict:
             continue
         elif ler_pacote(p):
             nome = p.name[:-len(".tar.zst")]
-            codigo = re.search(r"\b(?:CUSA|PPSA)\d{5}\b", nome)
-            itens.append({**novo(p, [p], "arquivo", []), "nome": nome + ".zst",
-                          "title_id": codigo.group() if codigo else None})
+            itens.append({**novo(p, [p], "arquivo", []), "nome": nome + ".zst"})
             continue
         elif sistema in SO_PRONTO and ext in EXT_NAO_PRONTA:
             motivos.append("nao_pronto")
@@ -1523,9 +1530,12 @@ def cmd_lote(args, saida: Saida) -> int:
                 try:
                     registro = enviar_item(item, jogo_id, sis, s["pasta"], args, estado, saida)
                     titulo = titulo_do_arquivo(sis, item["nome"])
-                    if ler_pacote(item["origem"]) and item.get("title_id"):
-                        titulo = titulo.replace(item["title_id"], "").strip(" -[]()") or titulo
-                    capa = None if args.sem_capa else capa_libretro(sis, item["origem"].name)
+                    nome_da_capa = item["origem"].name
+                    if sis == "ps3" or ler_pacote(item["origem"]):
+                        titulo, codigo = separar_codigo(sis, titulo)
+                        if codigo:
+                            item["title_id"], nome_da_capa = codigo, titulo + ".iso"
+                    capa = None if args.sem_capa else capa_libretro(sis, nome_da_capa)
                     jogo = montar_jogo(jogo_id, titulo, sis, item["origem"], registro,
                                        item["tamanho"], capa, item.get("title_id"), tipo=item["tipo"])
                     estado.diario_add(jogo)

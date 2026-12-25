@@ -99,6 +99,25 @@ class Levantamento(Base):
         self.assertIn("nuvem indisponivel", out)
 
 
+class CodigoNoTitulo(Base):
+    def test_ps3_sai_do_titulo_e_fica_no_title_id(self):
+        d = self.jogos / "novos" / "ps3"
+        d.mkdir(parents=True)
+        (d / "Rayman Legends BLUS31183.iso").write_bytes(b"r" * 300)
+        (d / "Uncharted 2.iso").write_bytes(b"u" * 400)
+        rc, out = self.lote("--sem-capa", "--mapear", "ps3=ps3")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual({(j["id"], j["titulo"], j["title_id"], j["arquivos"][0]["caminho"]) for j in self.catalogo()},
+                         {("ps3/rayman-legends-blus31183", "Rayman Legends", "BLUS31183",
+                           "roms/ps3/Rayman Legends BLUS31183.iso"),
+                          ("ps3/uncharted-2", "Uncharted 2", None, "roms/ps3/Uncharted 2.iso")})
+
+    def test_formas_do_codigo(self):
+        for nome in ("Sly BCUS98247", "Sly [BCUS98247]", "Sly (BCUS98247)", "BCUS98247 - Sly"):
+            self.assertEqual(t.separar_codigo("ps3", nome), ("Sly", "BCUS98247"))
+        self.assertEqual(t.separar_codigo("nes", "Sly BCUS98247"), ("Sly BCUS98247", None))
+
+
 class Pacote(Base):
     PACOTE = {"formato": "tar.zst", "pasta": "roms/ps4/Games/CUSA08809", "arquivos": 916,
               "tamanho": 15000, "abre": "eboot.bin"}
