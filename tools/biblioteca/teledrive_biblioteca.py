@@ -1212,8 +1212,13 @@ def fila_do_app(app) -> tuple:
     """(bytes em area de espera, registros pendentes) do TeleDrive: o que ainda nao subiu."""
     if app is None:
         return 0, 0
-    total = 0
-    for sub in (("cache", "vdrive"), ("cache", "parts"), ("files", "imports")):
+    # `files/imports` guarda sobra de envio cancelado: com o banco legivel, vale o que ele diz que falta.
+    total = _consultar_envios(app, "COALESCE(SUM(sizeBytes), 0)")
+    pastas = [("cache", "vdrive"), ("cache", "parts")]
+    if total is None:
+        total = 0
+        pastas.append(("files", "imports"))
+    for sub in pastas:
         p = app.joinpath(*sub)
         if p.is_dir():
             for arq in _arquivos_da_pasta(p):
@@ -1230,14 +1235,19 @@ def fila_do_app(app) -> tuple:
 
 
 def envios_na_fila(app):
-    """Envios que o app ainda nao terminou (banco aberto so para leitura); None = nao da para saber."""
+    """Envios que o app ainda nao terminou; None = nao da para saber."""
+    return _consultar_envios(app, "COUNT(*)")
+
+
+def _consultar_envios(app, conta: str):
+    """Uma conta sobre os envios em aberto (banco aberto so para leitura); None = nao da para saber."""
     banco = app / "files" / "teledrive.db" if app else None
     if banco is None or not banco.is_file():
         return None
     try:
         con = sqlite3.connect(f"{banco.as_uri()}?mode=ro", uri=True, timeout=5)
         try:
-            return con.execute("SELECT COUNT(*) FROM transfers WHERE state IN ('QUEUED','RUNNING')").fetchone()[0]
+            return con.execute(f"SELECT {conta} FROM transfers WHERE state IN ('QUEUED','RUNNING')").fetchone()[0]
         finally:
             con.close()
     except sqlite3.Error:

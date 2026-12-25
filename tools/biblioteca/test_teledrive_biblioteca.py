@@ -472,6 +472,22 @@ class Lote(Base):
         self.assertEqual(rc, 0, txt)
         self.assertEqual(len(self.ids()), 1)
 
+    def test_sobra_de_envio_cancelado_nao_conta_como_fila(self):
+        import sqlite3
+        app = Path(self._tmp.name) / "app"
+        (app / "files" / "imports").mkdir(parents=True)
+        (app / "files" / "imports" / "sobra.bin").write_bytes(b"x" * 5000)
+        self.assertEqual(t.fila_do_app(app), (5000, 0))  # sem banco, conta a pasta
+        con = sqlite3.connect(app / "files" / "teledrive.db")
+        self.addCleanup(con.close)
+        con.execute("CREATE TABLE transfers (state TEXT, sizeBytes INTEGER)")
+        con.executemany("INSERT INTO transfers VALUES (?, ?)", [("CANCELLED", 5000), ("COMPLETED", 9)])
+        con.commit()
+        self.assertEqual(t.fila_do_app(app), (0, 0))
+        con.executemany("INSERT INTO transfers VALUES (?, ?)", [("QUEUED", 70), ("RUNNING", 30)])
+        con.commit()
+        self.assertEqual(t.fila_do_app(app), (100, 0))
+
     def test_envios_na_fila_le_o_banco_sem_alterar(self):
         app = Path(self._tmp.name) / "app"
         (app / "files").mkdir(parents=True)
